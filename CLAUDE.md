@@ -12,13 +12,13 @@ The two primary subsystems are:
 
 The codebase is mixed Java/Scala. GIAPI and GMP core are Java; GDS is Scala 2.13.
 
-Stage 2 of the OSGi removal is complete: the app boots through the `gmp-main` composition root. The build still targets Java 8; moving to JDK 25 is Stage 3 — see `docs/adr/0001-remove-osgi.md`.
+Stage 2 of the OSGi removal is complete: the app boots through the `gmp-main` composition root. Stage 3 moved the build to JDK 25 — see `docs/adr/0001-remove-osgi.md`.
 
 ## Build System
 
-Maven multi-module project. Requires **Java 8** and **Maven 3.9+**.
+Maven multi-module project. Requires **Java 25** and **Maven 3.9+**.
 
-With Nix, `direnv allow` sets up the correct JDK 8 and Maven automatically via `flake.nix`.
+With Nix, `direnv allow` sets up the correct JDK 25 and Maven automatically via `flake.nix`.
 
 ```bash
 # Full build with tests
