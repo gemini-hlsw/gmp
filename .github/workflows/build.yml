@@ -14,7 +14,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Run tests
+      - name: Build and run unit and integration tests
         run: mvn clean install
       - name: Build rpm
-        run: mvn -Pproduction install
+        run: mvn -DskipTests -Pproduction install

@@ -70,16 +70,16 @@ public class EpicsStatusServiceIT{
             } else if (cc instanceof AlarmChannelType) {
                 assertTrue(ac.keySet().contains(epicsTop.buildStatusItemName(cc.getGiapiname())));
             } else if (cc instanceof SimpleChannelType) {
-                assertTrue(nc.keySet().contains(cc.getGiapiname()));
+                assertTrue(nc.keySet().contains(epicsTop.buildStatusItemName(cc.getGiapiname())));
             } else {
                 fail();
             }
         }
 
         //update channels
-        StatusItem<Integer> si = new BasicStatus<Integer>("giapinameint", 1);
+        StatusItem<Integer> si = new BasicStatus<Integer>(epicsTop.buildStatusItemName("giapinameint"), 1);
         ess.update(si);
-        assertEquals(1, ((int[]) nc.get("giapinameint").getDBR().getValue())[0]);
+        assertEquals(1, ((int[]) nc.get(epicsTop.buildStatusItemName("giapinameint")).getDBR().getValue())[0]);
 
         StatusItem<Double> asi = new AlarmStatus<Double>(epicsTop.buildStatusItemName("giapialarmdouble"), 2.0, AlarmSeverity.ALARM_FAILURE, AlarmCause.ALARM_CAUSE_HI);
         ess.update(asi);

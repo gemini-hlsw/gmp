@@ -106,15 +106,11 @@ The logs are located under logs/gmp.log
 ##  Integration tests
 Most tests in the project are unit test but there are some integration tests are identified by classes ending with IT unlike unit tests that end in Test.
 
-Integration tests are not run by default to make the builds faster and the normal mvn test target won't execute them.
+Integration tests run in the `verify` phase, so `mvn install` executes both unit and integration tests. `mvn test` runs only the unit tests, and `-DskipTests` skips both.
 
-To run the integration tests manually you need to issue:
-```
-mvn install failsafe:integration-test failsafe:verify
-```
 If you wish to run a single integration test you can add to the command line the system variable it.test with the classname of the test you want to write like
 ```
-mvn -Dit.test=<classname> install failsafe:integration-test failsafe:verify
+mvn -Dit.test=<classname> verify
 ```
 For more options check (link) [http://maven.apache.org/plugins/maven-failsafe-plugin/examples/single-test.html]
 
