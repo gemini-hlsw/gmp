@@ -1,0 +1,7 @@
+COMMENT	# leading comment
+COMMENT	# indented comment
+EMPTY
+ITEM	GPI	OBS_START_ACQ	SIMPLE	0	BOOLEAN	true	[T]	INSTRUMENT	none	0	[]	[With CRLF]	RIGHT [                   T]
+ITEM	GPI	OBS_END_DSET_WRITE	OBJECT	0	STRING	false	[a quoted default]	STATUS	gpi:object	0	[]	[]	RIGHT ['a quoted default']
+ITEM	GPI	OBS_PREP	KW-1_2	1	DOUBLE	false	[1.5]	EPICS	tcs:sad:ra[0]	3	[%.3f]	[formatted]	RIGHT ['1.500   ']
+ITEM	GPI	OBS_START_ACQ	MANDINT	0	INT	true	[0]	CONSTANT	none	0	[]	[no trailing newline]	RIGHT [                   0]

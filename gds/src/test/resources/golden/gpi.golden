@@ -1,0 +1,395 @@
+COMMENT	#
+COMMENT	# GDS configuration file for GPI
+COMMENT	#
+COMMENT	# Changelog
+COMMENT	#
+COMMENT	# 02/22/2012 Carlos Quiroz Initial version
+COMMENT	# 05/21/2012 Update to science requirements version 21.0
+COMMENT	# 08/07/2012 Update to science requirements version 24.0
+COMMENT	# 12/12/2012 Update to science requirements version 26.0
+COMMENT	# 01/11/2013 Update to science requirements version 28.0
+COMMENT	# 03/12/2013 Update to science requirements version 29.0
+EMPTY
+COMMENT	#
+COMMENT	#   Instrument    Event            Keyword Name     FITS     Data       Gemini       Default           Source                     Subsystem                Array    Format   Comment
+COMMENT	#     Name                           in FITS       Header    Type       Mandatory    Value                                         channel                 Index
+COMMENT	#  -----------  ---------------  ---------------  --------  ---------  -----------  --------------   ------------  -------------------------------------  -------  --------  ----------------------------------------
+COMMENT	#
+ITEM	GPI	OBS_START_ACQ	SIMPLE	0	BOOLEAN	true	[T]	INSTRUMENT	none	0	[]	[File does conform to FITS standard]	RIGHT [                   T]
+ITEM	GPI	OBS_START_ACQ	BITPIX	0	INT	true	[32]	INSTRUMENT	none	0	[]	[Number of bits per data pixel]	RIGHT [                  32]
+ITEM	GPI	OBS_START_ACQ	BITPIX	1	INT	true	[32]	INSTRUMENT	none	0	[]	[Number of bits per data pixel]	RIGHT [                  32]
+ITEM	GPI	OBS_START_ACQ	NAXIS	0	INT	true	[2]	INSTRUMENT	none	0	[]	[Number of data axes]	RIGHT [                   2]
+ITEM	GPI	OBS_START_ACQ	NAXIS	1	INT	true	[2]	INSTRUMENT	none	0	[]	[Number of data axes]	RIGHT [                   2]
+ITEM	GPI	OBS_START_ACQ	NAXIS1	0	INT	true	[320]	INSTRUMENT	none	0	[]	[Length of data axis 1]	RIGHT [                 320]
+ITEM	GPI	OBS_START_ACQ	NAXIS1	1	INT	true	[320]	INSTRUMENT	none	0	[]	[Length of data axis 1]	RIGHT [                 320]
+ITEM	GPI	OBS_START_ACQ	NAXIS2	0	INT	true	[240]	INSTRUMENT	none	0	[]	[Length of data axis 2]	RIGHT [                 240]
+ITEM	GPI	OBS_START_ACQ	NAXIS2	1	INT	true	[240]	INSTRUMENT	none	0	[]	[Length of data axis 2]	RIGHT [                 240]
+ITEM	GPI	OBS_START_ACQ	NAXIS3	1	INT	false	[-1]	INSTRUMENT	none	0	[]	[Length of data axis 3]	RIGHT [                  -1]
+ITEM	GPI	OBS_START_ACQ	HISTORY	0	STRING	true	[]	INSTRUMENT	none	0	[]	[History]	RIGHT ['        ']
+ITEM	GPI	OBS_START_ACQ	HISTORY	1	STRING	true	[]	INSTRUMENT	none	0	[]	[History]	RIGHT ['        ']
+EMPTY
+COMMENT	#
+COMMENT	# WCS
+COMMENT	#
+ITEM	GPI	OBS_START_ACQ	CTYPE1	1	DOUBLE	true	[-1]	STATUS	gpi:ctype1	0	[]	[R.A. in tangent plane projection]	RIGHT [                -1.0]
+ITEM	GPI	OBS_START_ACQ	CD1_1	1	DOUBLE	true	[-1]	STATUS	gpi:cd1_1	0	[]	[Partial of first axis coord w.r.t. x]	RIGHT [                -1.0]
+ITEM	GPI	OBS_START_ACQ	CD1_2	1	DOUBLE	true	[-1]	STATUS	gpi:cd1_2	0	[]	[Partial of first axis coord w.r.t. y]	RIGHT [                -1.0]
+ITEM	GPI	OBS_START_ACQ	CD2_1	1	DOUBLE	true	[-1]	STATUS	gpi:cd2_1	0	[]	[Partial of second axis coord w.r.t. x]	RIGHT [                -1.0]
+ITEM	GPI	OBS_START_ACQ	CD2_2	1	DOUBLE	true	[-1]	STATUS	gpi:cd2_2	0	[]	[Partial of second axis coord w.r.t. y]	RIGHT [                -1.0]
+ITEM	GPI	OBS_START_ACQ	CDELT1	1	DOUBLE	true	[3.6E-7]	CONSTANT	none	0	[]	[Coordinate increment]	RIGHT [              3.6E-7]
+ITEM	GPI	OBS_START_ACQ	CDELT2	1	DOUBLE	true	[3.6E-7]	CONSTANT	none	0	[]	[Coordinate increment]	RIGHT [              3.6E-7]
+COMMENT	#   GPI          OBS_START_ACQ    CDELT3             1       DOUBLE         F                  -1     STATUS                                  gpi:cd2_2       0       ""      "Coordinate increment"
+ITEM	GPI	OBS_START_ACQ	CRPIX1	1	DOUBLE	true	[-1]	STATUS	gpi:crpix1	0	[]	[Ref pix of axis 1]	RIGHT [                -1.0]
+ITEM	GPI	OBS_START_ACQ	CRPIX2	1	DOUBLE	true	[-1]	STATUS	gpi:crpix2	0	[]	[Ref pix of axis 2]	RIGHT [                -1.0]
+COMMENT	#   GPI          OBS_START_ACQ    CRPIX3             1       DOUBLE         F                  -1     STATUS                                 gpi:crpix3       0       ""      "Ref pix of axis 3"
+ITEM	GPI	OBS_START_ACQ	CRVAL1	1	DOUBLE	true	[-1]	STATUS	gpi:crval1	0	[]	[RA at Ref pix in decimal degrees]	RIGHT [                -1.0]
+ITEM	GPI	OBS_START_ACQ	CRVAL2	1	DOUBLE	true	[-1]	STATUS	gpi:crval2	0	[]	[DEC at Ref pix in decimal degrees]	RIGHT [                -1.0]
+COMMENT	#   GPI          OBS_START_ACQ    CRVAL3             1       DOUBLE         F                  -1     STATUS                                 gpi:crval3       0       ""      "DEC at Ref pix in decimal degrees"
+ITEM	GPI	OBS_START_ACQ	CTYPE1	1	STRING	true	[-1]	STATUS	gpi:ctype1	0	[]	[Coordinates type for the first axis]	RIGHT ['-1      ']
+ITEM	GPI	OBS_START_ACQ	CTYPE2	1	STRING	true	[-1]	STATUS	gpi:ctype2	0	[]	[Coordinates type for the second axis]	RIGHT ['-1      ']
+COMMENT	#   GPI          OBS_START_ACQ    CTYPE3             1       STRING         F                  -1     STATUS                                 gpi:ctype3       0       ""      "Coordinates type for the third axis"
+ITEM	GPI	OBS_START_ACQ	CUNIT1	1	STRING	true	[deg]	CONSTANT	none	0	[]	[Units of data]	RIGHT ['deg     ']
+ITEM	GPI	OBS_START_ACQ	CUNIT2	1	STRING	true	[deg]	CONSTANT	none	0	[]	[Units of data]	RIGHT ['deg     ']
+COMMENT	#   GPI          OBS_START_ACQ    CUNIT3             1       STRING         F                  -1     STATUS                                       none       0       ""      "Units of data"
+ITEM	GPI	OBS_START_ACQ	RADESYS	1	STRING	true	[FK5]	STATUS	gpi:radecsys	0	[]	[R.A DEC coordinate system reference]	RIGHT ['FK5     ']
+EMPTY
+COMMENT	#
+COMMENT	# Mechanisms
+COMMENT	#
+ITEM	GPI	OBS_START_ACQ	AOFILTER	0	STRING	true	[UNKNOWN]	STATUS	gpi:aoWfsFilter.gemini	0	[]	[AO WFS filter selected]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	AOFLHLTH	0	STRING	true	[UNKNOWN]	STATUS	gpi:aoFltHealth.gemini	0	[]	[AO WFS filter health state]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	AOFLTCAR	0	DOUBLE	true	[0]	STATUS	gpi:aoFltCar	0	[]	[AO WFS filter engineering position]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	AOSPATIA	0	DOUBLE	true	[0]	STATUS	gpi:aoSpatialFilterSetting	0	[%.2f]	[Current size of AO spatial filter]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	ARTINT	0	DOUBLE	false	[0]	STATUS	gpi:artificialSourceSCDb	0	[]	[Broadband source intensity]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	ADC	0	STRING	true	[0]	STATUS	gpi:adcDeploy.gemini	0	[]	[ADC (DEPLOYED/EXTRACTED)]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	ADCANGLE	0	DOUBLE	false	[0]	STATUS	gpi:adcOrientation	0	[%.2f]	[ADC achieved orientation (deg)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	ADCHLTH	0	STRING	true	[UNKNOWN]	STATUS	gpi:adcHealth.gemini	0	[]	[ADC (in/out) Health]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	ADCPOW	0	DOUBLE	false	[0]	STATUS	gpi:adcPower	0	[%.2f]	[ADC achieved power (deg)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	ADCCAR	0	DOUBLE	true	[0]	STATUS	gpi:adcCar	0	[]	[ADC engineering position]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	AOFOLDTP	0	DOUBLE	true	[0]	STATUS	gpi:aoFoldMirrorTip	0	[%.2f]	[AO Pick-Off Mirror Tip Position]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	AOFOLDTT	0	DOUBLE	true	[0]	STATUS	gpi:aoFoldMirrorTilt	0	[%.2f]	[AO Pick-Off Mirror Tilt Position]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	APODHLTH	0	STRING	true	[UNKNOWN]	STATUS	gpi:cc.ppmHealth.gemini	0	[]	[Pupil Plane Mask (Apodizer) health]	RIGHT ['UNKNOWN ']
+COMMENT	#   GPI          OBS_START_ACQ     APODCAR           0       DOUBLE         T                   0     STATUS                                       none       0       ""      "Pupil Plane Mask (Apodizer) engineering position"
+ITEM	GPI	OBS_START_ACQ	APODIZER	0	STRING	true	[UNKNOWN]	STATUS	gpi:ppmMask.gemini	0	[]	[Pupil Plane Mask (Apodizer) selected]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	ARTSRC	0	STRING	false	[0]	STATUS	gpi:artificialSourceDeploy.gemini	0	[]	[Artificial source selected]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	ARTIR	0	STRING	false	[0]	STATUS	gpi:artificialSourceIR.gemini	0	[]	[IR Source state]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	ARTVIS	0	STRING	false	[0]	STATUS	gpi:artificialSourceVIS.gemini	0	[]	[VIS source state]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	SCSTATE	0	STRING	false	[0]	STATUS	gpi:artificialSourceSCstate.gemini	0	[]	[SC source state]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	SCPOW	0	DOUBLE	false	[0]	STATUS	gpi:artificialSourceSCpower	0	[%.2f]	[SC Amplifier power]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CALREFSH	0	STRING	true	[UNKNOWN]	STATUS	gpi:referenceShutter.gemini	0	[]	[State of CAL reference arm shutter]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	CALSCISH	0	STRING	true	[UNKNOWN]	STATUS	gpi:scienceShutter.gemini	0	[]	[State of CAL science arm shutter]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	CALENSH	0	STRING	true	[UNKNOWN]	STATUS	gpi:calEntranceShutter.gemini	0	[]	[State of CAL Entrance shutter]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	CALEXSH	0	STRING	true	[UNKNOWN]	STATUS	gpi:calExitShutter.gemini	0	[]	[State of CAL Exit shutter]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	CALSPHER	0	STRING	false	[0]	STATUS	gpi:calSphereDeploy.gemini	0	[]	[CAL Sphere deployed]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	CALSPHAT	0	DOUBLE	false	[0]	STATUS	gpi:calSphereSCDB	0	[%.2f]	[CAL Sphere  Attenuation in db]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	DISPHLTH	0	STRING	true	[UNKNOWN]	STATUS	gpi:cc.polHealth.gemini	0	[]	[DISPERSER Health state]	RIGHT ['UNKNOWN ']
+COMMENT	#   GPI          OBS_START_ACQ     DISPCAR           0       DOUBLE         T             UNKNOWN     STATUS                                       none       0       ""      "DISPERSER engineering position"
+ITEM	GPI	OBS_START_ACQ	DISPERSR	0	STRING	true	[UNKNOWN]	STATUS	gpi:polarizerDeploy.gemini	0	[]	[Wollaston/Prism/Open]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	IFSFILT	0	STRING	true	[UNKNOWN]	STATUS	gpi:ifsFilter.gemini	0	[]	[Filter name]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	IFSFLHLT	0	STRING	true	[UNKNOWN]	STATUS	gpi:ifs.health.gemini	0	[]	[Filter 1 Health state]	RIGHT ['UNKNOWN ']
+COMMENT	#   GPI          OBS_START_ACQ     IFSFLCAR          0       STRING         T             UNKNOWN     STATUS                                gpi:unknown       0       ""      "IFS Filter engineering position"
+ITEM	GPI	OBS_START_ACQ	GPIHEALT	0	STRING	true	[0]	STATUS	gpi:health	0	[]	[GPI health]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	LYOTHLTH	0	STRING	true	[UNKNOWN]	STATUS	gpi:cc.lyotHealth.gemini	0	[]	[Lyot mask Health state]	RIGHT ['UNKNOWN ']
+COMMENT	#   GPI          OBS_START_ACQ     LYOTCAR           0       INT            T             UNKNOWN     STATUS                                gpi:lyotCar       0       ""      "Lyot engineering position"
+ITEM	GPI	OBS_START_ACQ	LYOTMASK	0	STRING	true	[UNKNOWN]	STATUS	gpi:lyotMask.gemini	0	[]	[Lyot mask selected]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	OCCCAR	0	DOUBLE	true	[UNKNOWN]	STATUS	gpi:fpmCark	0	[]	[Occulter engineering position]	LEFT Invalid FITS Double Value: UNKNOWN
+ITEM	GPI	OBS_START_ACQ	OCCHLTH	0	STRING	true	[UNKNOWN]	STATUS	gpi:cc.fpmHealth.gemini	0	[]	[Occulter position health state]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	OCCULTER	0	STRING	true	[UNKNOWN]	STATUS	gpi:fpmMask.gemini	0	[]	[Occulter position]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	OMSSENT	0	STRING	true	[UNKNOWN]	STATUS	gpi:omssEntranceShutter.gemini	0	[]	[State of OMSS Entrance shutter]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	OBSMODE	0	STRING	true	[UNKNOWN]	STATUS	gpi:observationMode	0	[]	[Currently selected observation Mode]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	PUPVIEWR	0	STRING	true	[OUT]	STATUS	gpi:pupilViewingMirror	0	[]	[Is the pupil viewing mirror inserted]	RIGHT ['OUT     ']
+ITEM	GPI	OBS_START_ACQ	WPANGCAR	0	DOUBLE	true	[UNKNOWN]	STATUS	gpi:modCar	0	[%.2f]	[Half-wave plate engineering position]	LEFT Invalid FITS Double Value: UNKNOWN
+ITEM	GPI	OBS_START_ACQ	WPANGHLT	0	STRING	true	[UNKNOWN]	STATUS	gpi:cc.modHealth.gemini	0	[]	[Half-wave plate position health]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	WPANGLE	0	DOUBLE	true	[0]	STATUS	gpi:polarizerAngle	0	[%.2f]	[Half-wave plate position]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	WPSTATE	0	STRING	true	[0]	STATUS	gpi:polarModulatorDeploy.gemini	0	[]	[Half-wave plate state]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	SIMLEVEL	0	STRING	true	[UNKNOWN]	STATUS	gpi:simulationLevel.gemini	0	[]	[Simulate state]	RIGHT ['UNKNOWN ']
+EMPTY
+ITEM	GPI	OBS_START_ACQ	TTRKFOLD	0	STRING	false	[UNKNOWN]	STATUS	gpi:foldTracking.gemini	0	[]	[TLC Track assembly Fold tracking status(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TTRKAOWF	0	STRING	false	[UNKNOWN]	STATUS	gpi:aoWfsTracking.gemini	0	[]	[TLC Track assembly AOWFS tracking status(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TTRKCALI	0	STRING	false	[UNKNOWN]	STATUS	gpi:calIfsTracking.gemini	0	[]	[TLC Track assembly CALIFS tracking status(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TAPPUPOF	0	STRING	false	[UNKNOWN]	STATUS	gpi:foldApplyPupilOffsets.gemini	0	[]	[TLC Track assembly apply pupil offsets(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TAPLYOTO	0	STRING	false	[UNKNOWN]	STATUS	gpi:calIfsApplyLyotOffsets.gemini	0	[]	[TLC Track assembly apply Lyot offset(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TAPPDARO	0	STRING	false	[UNKNOWN]	STATUS	gpi:aoWfsApplyDarResiduals.gemini	0	[]	[TLC Track assembly apply DAR residuals(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TAOWFSOL	0	STRING	false	[UNKNOWN]	STATUS	gpi:aoWfsApplyOpenLoopModel.gemini	0	[]	[TLC Track assembly apply AOWFS Open Loop model(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TAFOLDOL	0	STRING	false	[UNKNOWN]	STATUS	gpi:foldApplyOpenLoopModel.gemini	0	[]	[TLC Track assembly apply FOLD open model(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TACALIOL	0	STRING	false	[UNKNOWN]	STATUS	gpi:calIfsApplyOpenLoopModel.gemini	0	[]	[TLC Track assembly apply CALIFS Open Loop model(T/F)]	RIGHT ['UNKNOWN ']
+ITEM	GPI	OBS_START_ACQ	TAAOSPOL	0	STRING	false	[UNKNOWN]	STATUS	gpi:aoSpatialApplyTempCorrection.gemini	0	[]	[TLC Track assembly apply AOSPAT Temp Correction(T/F)]	RIGHT ['UNKNOWN ']
+EMPTY
+ITEM	GPI	OBS_START_ACQ	TAOSPTMX	0	DOUBLE	false	[0]	STATUS	gpi:aoSpatialFilterXPos	0	[%.3f]	[TLC AO assembly AOSPAT X Motor position]	RIGHT ['0.000   ']
+ITEM	GPI	OBS_START_ACQ	TAOSPTMY	0	DOUBLE	false	[0]	STATUS	gpi:aoSpatialFilterYPos	0	[%.3f]	[TLC AO assembly AOSPAT Y Motor position]	RIGHT ['0.000   ']
+ITEM	GPI	OBS_START_ACQ	TSRCPOSX	0	DOUBLE	false	[0]	STATUS	gpi:artSrcPosX	0	[%.3f]	[TLC SRC assembly Source X Motor position]	RIGHT ['0.000   ']
+ITEM	GPI	OBS_START_ACQ	TSRCPOSY	0	DOUBLE	false	[0]	STATUS	gpi:artSrcPosY	0	[%.3f]	[TLC SRC assembly Source Y Motor position]	RIGHT ['0.000   ']
+EMPTY
+ITEM	GPI	OBS_START_ACQ	CALMTILT	0	DOUBLE	false	[0]	STATUS	gpi:cal:biasTilt	0	[%.3f]	[TLC CAL BIAS TILT value]	RIGHT ['0.000   ']
+ITEM	GPI	OBS_START_ACQ	CALMTIP	0	DOUBLE	false	[0]	STATUS	gpi:cal:biasTip	0	[%.3f]	[TLC CAL BIAS TIP value]	RIGHT ['0.000   ']
+EMPTY
+COMMENT	#
+COMMENT	# Detector details
+COMMENT	#
+ITEM	GPI	OBS_START_ACQ	ARRAYID	0	STRING	true	[HAWAII-II RG S/N 201]	CONSTANT	none	0	[]	[Array serial number]	RIGHT ['HAWAII-II RG S/N 201']
+ITEM	GPI	OBS_START_ACQ	CCDNAME	0	STRING	true	[HAWAII2-RG]	CONSTANT	none	0	[]	[Array name]	RIGHT ['HAWAII2-RG']
+ITEM	GPI	OBS_START_ACQ	ABORTED	1	BOOLEAN	false	[F]	INSTRUMENT	none	0	[]	[Exposure was stopped before completion]	RIGHT [                   F]
+COMMENT	#   GPI          OBS_START_ACQ     ABORTLVL          1       INT            F                      0  STATUS                                      none        0       ""      "ABORT level indicator(0:none, 1:now, 2:>read, 3:>coadd)"
+ITEM	GPI	OBS_START_ACQ	BUNIT	1	STRING	true	[0]	INSTRUMENT	none	0	[]	[Units of quantity read from detector array, physical value = BZERO + BSCALE  array value]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	BSCALE	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Scaling of BUNIT]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	BZERO	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Value of zero for BUNIT]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	CELLDRAN	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Celldrain (pix src follower) in V (from ASIC)]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	CLKSPEED	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Pixel clocking speed in kHz]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	COADDS	1	INT	true	[1]	INSTRUMENT	none	0	[]	[Number of coadds]	RIGHT [                   1]
+ITEM	GPI	OBS_START_ACQ	COADDS0	1	INT	true	[1]	INSTRUMENT	none	0	[]	[Requested number of coadditions]	RIGHT [                   1]
+ITEM	GPI	OBS_START_ACQ	CCDSIZE	0	STRING	true	[2048x2048]	INSTRUMENT	none	0	[]	[Array dimensions]	RIGHT ['2048x2048']
+ITEM	GPI	OBS_START_ACQ	DATASEC	1	STRING	true	[0]	INSTRUMENT	none	0	[]	[Current datasection of the frame]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	DETENDX	1	INT	true	[0]	INSTRUMENT	none	0	[]	[Rightmost 0 of detector subregion]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	DETENDY	1	INT	true	[0]	INSTRUMENT	none	0	[]	[Topmost 0 of detector subregion]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	DETGAIN	1	DOUBLE	false	[5.65]	INSTRUMENT	none	0	[]	[Detector preamp gain factor]	RIGHT [                5.65]
+ITEM	GPI	OBS_START_ACQ	DETSTRTX	1	INT	true	[0]	INSTRUMENT	none	0	[]	[Leftmost 0 of detector subregion]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	DETSTRTY	1	INT	true	[0]	INSTRUMENT	none	0	[]	[Bottommost 0 of detector subregion]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	DRAIN	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Drain (output buffer) in V, obtained from ASIC]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	DSUB	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Substrate voltage in V, obtained from ASIC]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	DTGAINDB	1	STRING	false	[0]	INSTRUMENT	none	0	[]	[Detector preamp gain in dB]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	DTGAINNM	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Detector preamp gain setting [0-15]]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	GROUP	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Groups actually completed in this coadd]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	GROUP0	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Requested number of groups per coadd]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	HRPSTYPE	1	STRING	false	[0]	INSTRUMENT	none	0	[]	[Horizontal reference 0 subtraction type]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	HXRGCFG1	1	STRING	false	[0]	INSTRUMENT	none	0	[]	[ASIC Regs 0x4010:0x4017]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	HXRGCFG2	1	STRING	false	[0]	INSTRUMENT	none	0	[]	[ASIC Regs 0x4018:0x401F]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	HXRGVERS	1	STRING	false	[0]	INSTRUMENT	none	0	[]	[HxRG timing code version]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	IGNORDRD	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Number of discarded initial reads]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	ITIME	1	DOUBLE	true	[100]	INSTRUMENT	none	0	[]	[Exposure integration time in seconds per coadd]	RIGHT [               100.0]
+ITEM	GPI	OBS_START_ACQ	ITIME0	1	INT	true	[100]	INSTRUMENT	none	0	[]	[Requested integration time per coadd in microseconds]	RIGHT [                 100]
+ITEM	GPI	OBS_START_ACQ	LONGSTRN	0	STRING	false	[OGIP1.0]	INSTRUMENT	none	0	[]	[The OGIP Long String Convention may be used.]	RIGHT ['OGIP1.0 ']
+ITEM	GPI	OBS_START_ACQ	LONGSTRN	1	STRING	false	[OGIP1.0]	INSTRUMENT	none	0	[]	[The OGIP Long String Convention may be used.]	RIGHT ['OGIP1.0 ']
+ITEM	GPI	OBS_START_ACQ	LONGSTRN	2	STRING	false	[OGIP1.0]	INSTRUMENT	none	0	[]	[The OGIP Long String Convention may be used.]	RIGHT ['OGIP1.0 ']
+ITEM	GPI	OBS_START_ACQ	RDITIME	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Time between sampling groups in seconds]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	READS	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Number of sampling reads completed in this coadd]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	READS0	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Requested number of sampling reads for exposure]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	RMPDROP	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Number of drop frames in ramp]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	RMPGROUP	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Number of groups in ramp]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	RMPREADS	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Number of reads in ramp]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	RMPRESET	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Number of resets in ramp]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	SAMPMODE	1	INT	true	[0]	INSTRUMENT	none	0	[]	[Sampling method (1:Single,2:CDS,3:MCDS,4:UTR)]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	SATURATE	1	INT	false	[0]	INSTRUMENT	none	0	[]	[Detector saturation level (DN) from config file]	RIGHT [                   0]
+ITEM	GPI	OBS_START_ACQ	SYSGAIN	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[System gain in e-/DN]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VBIASGAT	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Gate voltage of SCA in V, obtained from ASIC]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VBIASPWR	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Source voltage or SCA in V, obtained from ASIC]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VDD	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Digital SCA power supply in V (from ASIC)]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VDDA	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Analog SCA supply voltage in V (from ASIC)]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VPRAMRF1	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Ref volt 1 for internal preamp DAC in V (ASIC)]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VPREMDRF	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Mid ADC ref volt from bias blk in V (from ASIC)]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VREFMAIN	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Ref voltage from bias block in V (from ASIC)]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VRESET	1	DOUBLE	false	[0]	INSTRUMENT	none	0	[]	[Reset voltage in V, obtained from ASIC]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	VRPSTYPE	1	STRING	false	[0]	INSTRUMENT	none	0	[]	[Vertical reference pixel subtraction type]	RIGHT ['0       ']
+EMPTY
+COMMENT	#
+COMMENT	# Temperature and health
+COMMENT	#
+ITEM	GPI	OBS_START_ACQ	WFSDTEMP	0	DOUBLE	true	[0]	STATUS	gpi:ao:wfsDetTemp	0	[%.2f]	[AOWFS detector temperature (K)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	GLITEMP	0	DOUBLE	true	[0]	STATUS	gpi:maxGlycolInputTemp	0	[%.2f]	[Glycol Input Temp (C)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	GLOTEMP	0	DOUBLE	true	[0]	STATUS	gpi:maxGlycolOutputTemp	0	[%.2f]	[Glycol Output Temp (C)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	AEXITEMP	0	DOUBLE	true	[0]	STATUS	gpi:maxAirHeatExInputTemp	0	[%.2f]	[Air Heat Ex Input Temp (C)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	AEXOTEMP	0	DOUBLE	true	[0]	STATUS	gpi:maxAirHeatExOutputTemp	0	[%.2f]	[Air Heat Ex Output Temp (C)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	OMSATEMP	0	DOUBLE	true	[0]	STATUS	gpi:avgOmssAoRelayTemp	0	[%.2f]	[Avg OMSS AORelay Temp (C)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	OMSMTEMP	0	DOUBLE	true	[0]	STATUS	gpi:maxOmssAoRelayTemp	0	[%.2f]	[Max OMSS AORelay Temp (C)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	IFSITEMP	0	DOUBLE	true	[0]	STATUS	gpi:maxIfsCryoGlycolInputTemp	0	[%.2f]	[INSTRUMENT Cryo Glycol Input Temp (C)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	IFSOTEMP	0	DOUBLE	true	[0]	STATUS	gpi:maxIfsCryoGlycolOutputTemp	0	[%.2f]	[INSTRUMENT Cryo Glycol Output Temp (C)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	EEHUMID	0	DOUBLE	true	[0]	STATUS	gpi:maxEEHumidity	0	[%.2f]	[Electronic Enclosure Humidity]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	MEMHUMID	0	DOUBLE	true	[0]	STATUS	gpi:maxMemsHumidity	0	[%.2f]	[MEMS Humidity %]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	OMSHUMID	0	DOUBLE	true	[0]	STATUS	gpi:maxOmssHumidity	0	[%.2f]	[Max OMSS Humidity %]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	AMBHUMID	0	DOUBLE	true	[0]	STATUS	gpi:meanAmbientHumidity	0	[%.2f]	[Mean Ambient Humidity% ]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CWSTEMP	0	DOUBLE	true	[0]	STATUS	gpi:ifsDetectorColdTip	0	[%.2f]	[Cold work surface temperature (K)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	DETTEMP	0	DOUBLE	true	[0]	STATUS	gpi:ifsDetectorMollyBlock	0	[%.2f]	[Detector temperature (K)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	DETHTEMP	0	DOUBLE	true	[0]	STATUS	gpi:ifsDetectorHead	0	[%.2f]	[Detector housing temperature (K)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	DEWPRES1	0	DOUBLE	true	[0]	STATUS	gpi:ifsPressure1	0	[%.2E]	[Dewar pressure (mTorr)]	RIGHT ['0.00E+00']
+ITEM	GPI	OBS_START_ACQ	DEWPRES2	0	DOUBLE	true	[0]	STATUS	gpi:ifsPressure2	0	[%.2E]	[Dewar pressure (mTorr)]	RIGHT ['0.00E+00']
+ITEM	GPI	OBS_START_ACQ	SUPCTEMP	0	DOUBLE	true	[0]	STATUS	gpi:currentTempSuperC	0	[%.2f]	[Super Continuum temp (C)]	RIGHT ['0.00    ']
+EMPTY
+COMMENT	#
+COMMENT	# Time stamps
+COMMENT	#
+ITEM	GPI	OBS_START_ACQ	UTSTART	0	STRING	true	[0]	INSTRUMENT	none	0	[]	[UT at observation start]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	DATE-OBS	0	STRING	true	[0]	INSTRUMENT	none	0	[]	[UT Date of observation (YYYY-MM-DD)]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	MJD-OBS	0	DOUBLE	true	[0]	STATUS	gpi:mjdobs	0	[]	[MJD of start of observation]	RIGHT [                 0.0]
+ITEM	GPI	OBS_START_ACQ	UTEND	0	STRING	true	[0]	INSTRUMENT	none	0	[]	[UT at observation end]	RIGHT ['0       ']
+EMPTY
+COMMENT	#
+COMMENT	# Seqexec standard list of keywords
+COMMENT	#
+ITEM	GPI	EXT_END_OBS	AIRMASS	0	DOUBLE	true	[NONE]	SEQEXEC	AIRMASS	0	[]	[Mean airmass for the exposure]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	EXT_END_OBS	AMEND	0	DOUBLE	true	[NONE]	SEQEXEC	AMEND	0	[]	[Airmass at end of exposure]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	EXT_END_OBS	AMSTART	0	DOUBLE	true	[NONE]	SEQEXEC	AMSTART	0	[]	[Airmass at start of exposure]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	AOFOLD	0	STRING	true	[NONE]	SEQEXEC	AOFOLD	0	[]	[AO Pick-Off Mirror Position]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	ASTROMTC	0	BOOLEAN	true	[NONE]	SEQEXEC	ASTROMTC	0	[]	[Astrometric field]	LEFT Invalid FITS Boolean Value: NONE
+ITEM	GPI	OBS_START_ACQ	AZIMUTH	0	DOUBLE	true	[NONE]	SEQEXEC	AZIMUTH	0	[]	[Telescope Azimuth at the start of exposure]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	CRFOLLOW	0	STRING	true	[NONE]	SEQEXEC	CRFOLLOW	0	[]	[Cass Rotator follow mode (yes|no)]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_START_ACQ	CRPA	0	DOUBLE	true	[NONE]	SEQEXEC	CRPA	0	[]	[Cass Rotator Position Angle at start]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	DATALAB	0	STRING	true	[NONE]	SEQEXEC	DATALAB	0	[]	[Gemini Datalabel]	RIGHT ['NONE    ']
+COMMENT	#    GPI          OBS_PREP          DATAFILE          0      STRING          F                   NONE  SEQEXEC                                  DATALAB        0       ""      "Filename"
+ITEM	GPI	OBS_PREP	DATE	0	STRING	true	[NONE]	SEQEXEC	DATE	0	[]	[UTC Date of observation (YYYY-MM-DD)]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	DEC	0	DOUBLE	true	[NONE]	SEQEXEC	DEC	0	[]	[Target Declination]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	DECOFFSE	0	DOUBLE	true	[NONE]	SEQEXEC	DECOFFSE	0	[]	[Telescope offset in DEC in arcsec]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	DECTRACK	0	DOUBLE	true	[NONE]	SEQEXEC	DECTRACK	0	[]	[Differential tracking rate Dec]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	DECTRGOF	0	DOUBLE	true	[NONE]	SEQEXEC	DECTRGOF	0	[]	[Target offset in DEC in arcsec]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	DEWPOIN2	0	DOUBLE	true	[NONE]	SEQEXEC	DEWPOIN2	0	[]	[The dew point (F).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	DEWPOINT	0	DOUBLE	true	[NONE]	SEQEXEC	DEWPOINT	0	[]	[The dew point (C).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	ELEVATIO	0	DOUBLE	true	[NONE]	SEQEXEC	ELEVATIO	0	[]	[Telescope Elevation at the start of exposure]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	EPOCH	0	DOUBLE	true	[NONE]	SEQEXEC	EPOCH	0	[]	[Target Coordinate Epoch]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	EQUINOX	0	DOUBLE	true	[NONE]	SEQEXEC	EQUINOX	0	[]	[Equinox of coordinate system]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	GCALDIFF	0	STRING	true	[NONE]	SEQEXEC	GCALDIFF	0	[]	[GCAL Diffuser name]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	GCALFILT	0	STRING	true	[NONE]	SEQEXEC	GCALFILT	0	[]	[GCAL Filter name]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	GCALLAMP	0	STRING	true	[NONE]	SEQEXEC	GCALLAMP	0	[]	[GCAL Lamp name]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	GCALSHUT	0	STRING	true	[NONE]	SEQEXEC	GCALSHUT	0	[]	[GCAL IR lamp Shutter (OPEN or CLOSED)]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	GEMPRGID	0	STRING	true	[NONE]	SEQEXEC	GEMPRGID	0	[]	[Gemini programme ID]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_START_ACQ	HA	0	STRING	true	[NONE]	SEQEXEC	HA	0	[]	[Telescope hour angle at the start of exposure]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	HUMIDITY	0	DOUBLE	true	[NONE]	SEQEXEC	HUMIDITY	0	[]	[The Relative Humidity (fraction, 0..101).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	IAA	0	DOUBLE	true	[NONE]	SEQEXEC	IAA	0	[]	[Instrument Alignment Angle]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	INPORT	0	INT	true	[NONE]	SEQEXEC	INPORT	0	[]	[Number of ISS port where instrument is located]	LEFT Invalid FITS Integer Value: NONE
+COMMENT	#   GPI          OBS_PREP          INSTRUME          0      STRING          T                   NONE  SEQEXEC                                 INSTRUME        0       ""      "Instrument used to acquire data"
+ITEM	GPI	OBS_PREP	INSTRUME	0	STRING	true	[GPI]	CONSTANT	INSTRUME	0	[]	[Instrument used to acquire data]	RIGHT ['GPI     ']
+COMMENT	#   GPI          OBS_PREP          INSTRSUB          1      STRING          T                   NONE  CONSTANT                              INSTRUMENT        0       ""      "Instrument sub-system (INSTRUMENT,CAL,...)"
+ITEM	GPI	OBS_PREP	INSTRSUB	1	STRING	true	[IFS]	CONSTANT	INSTRSUB	0	[]	[Instrument sub-system (INSTRUMENT,CAL,...)]	RIGHT ['IFS     ']
+ITEM	GPI	OBS_START_ACQ	LT	0	STRING	true	[NONE]	SEQEXEC	LT	0	[]	[Local time at start of exposure]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	M2BAFFLE	0	STRING	true	[NONE]	SEQEXEC	M2BAFFLE	0	[]	[Position of M2 baffle]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	M2CENBAF	0	STRING	true	[NONE]	SEQEXEC	M2CENBAF	0	[]	[Position of M2 central hole baffle]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	OBJECT	0	STRING	true	[NONE]	SEQEXEC	OBJECT	0	[]	[Object Name]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	OBSCLASS	0	STRING	true	[NONE]	SEQEXEC	OBSCLASS	0	[]	[Observe class]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	OBSERVAT	0	STRING	true	[NONE]	SEQEXEC	OBSERVAT	0	[]	[Observatory (Gemini-North|Gemini-South)]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	OBSERVER	0	STRING	true	[NONE]	SEQEXEC	OBSERVER	0	[]	[Observer]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	OBSID	0	STRING	true	[NONE]	SEQEXEC	OBSID	0	[]	[Gemini Observation ID]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	OBSTYPE	0	STRING	true	[NONE]	SEQEXEC	OBSTYPE	0	[]	[Observation type]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	PA	0	DOUBLE	true	[NONE]	SEQEXEC	PA	0	[]	[Instrument Position Angle at start (degrees)]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	PAR_ANG	0	DOUBLE	false	[NONE]	SEQEXEC	PAR_ANG	0	[]	[Parallactic angle]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	PARALLAX	0	DOUBLE	true	[NONE]	SEQEXEC	PARALLAX	0	[]	[Target Parallax]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	PMDEC	0	DOUBLE	true	[NONE]	SEQEXEC	PMDEC	0	[]	[Target proper motion in Declination]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	PMRA	0	DOUBLE	true	[NONE]	SEQEXEC	PMRA	0	[]	[Target proper motion in RA]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	POFFSET	0	DOUBLE	true	[NONE]	SEQEXEC	POFFSET	0	[]	[Telescope offset in p in arcsec]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	PRESSUR2	0	DOUBLE	true	[NONE]	SEQEXEC	PRESSUR2	0	[]	[The atmospheric pressure (Pa).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	PRESSURE	0	DOUBLE	true	[NONE]	SEQEXEC	PRESSURE	0	[]	[The atmospheric pressure (mm Hg).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	EXT_END_OBS	PROP_MD	0	BOOLEAN	true	[NONE]	SEQEXEC	PROP_MD	0	[]	[Proprietary Metadata]	LEFT Invalid FITS Boolean Value: NONE
+ITEM	GPI	OBS_PREP	QOFFSET	0	DOUBLE	true	[NONE]	SEQEXEC	QOFFSET	0	[]	[Telescope offset in q in arcsec]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	RA	0	DOUBLE	true	[NONE]	SEQEXEC	RA	0	[]	[Target Right Ascension]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	RADVEL	0	DOUBLE	true	[NONE]	SEQEXEC	RADVEL	0	[]	[Target Heliocentric Radial Velocity]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	RAOFFSET	0	DOUBLE	true	[NONE]	SEQEXEC	RAOFFSET	0	[]	[Telescope offset in RA in arcsec]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	RATRACK	0	DOUBLE	true	[NONE]	SEQEXEC	RATRACK	0	[]	[Differential tracking rate RA]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	RATRGOFF	0	DOUBLE	true	[NONE]	SEQEXEC	RATRGOFF	0	[]	[Target offset in RA in arcsec]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	RAWBG	0	STRING	true	[NONE]	SEQEXEC	RAWBG	0	[]	[Raw Background]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	RAWCC	0	STRING	true	[NONE]	SEQEXEC	RAWCC	0	[]	[Raw Cloud Cover]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	RAWGEMQA	0	STRING	true	[NONE]	SEQEXEC	RAWGEMQA	0	[]	[Gemini Quality Assessment]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	RAWIQ	0	STRING	true	[NONE]	SEQEXEC	RAWIQ	0	[]	[Raw Image Quality]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	RAWPIREQ	0	STRING	true	[NONE]	SEQEXEC	RAWPIREQ	0	[]	[PI Requirements Met]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	RAWWV	0	STRING	true	[NONE]	SEQEXEC	RAWWV	0	[]	[Raw Water Vapour/Transparency]	RIGHT ['NONE    ']
+ITEM	GPI	EXT_END_OBS	RELEASE	0	STRING	true	[NONE]	SEQEXEC	RELEASE	0	[]	[End of proprietary period YYY-MM-DD]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	SCIBAND	0	INT	true	[NONE]	SEQEXEC	SCIBAND	0	[]	[Science Ranking Band]	LEFT Invalid FITS Integer Value: NONE
+ITEM	GPI	OBS_PREP	SFLINEAR	0	DOUBLE	true	[NONE]	SEQEXEC	SFLINEAR	0	[]	[Science fold linear position (mm)]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	SFRT2	0	DOUBLE	true	[NONE]	SEQEXEC	SFRT2	0	[]	[Science fold rotation angle (degrees)]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	SFTILT	0	DOUBLE	true	[NONE]	SEQEXEC	SFTILT	0	[]	[Science fold tilt angle (degrees)]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	SSA	0	STRING	true	[NONE]	SEQEXEC	SSA	0	[]	[SSA]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_START_ACQ	ST	0	STRING	true	[NONE]	SEQEXEC	ST	0	[]	[Sidereal time at the start of the exposure]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	TAMBIEN2	0	DOUBLE	true	[NONE]	SEQEXEC	TAMBIEN2	0	[]	[The ambient temp (F).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	TAMBIENT	0	DOUBLE	true	[NONE]	SEQEXEC	TAMBIENT	0	[]	[The ambient temp (C).]	LEFT Invalid FITS Double Value: NONE
+COMMENT	#   GPI          OBS_PREP          TELESCOP          0      STRING          T                   NONE  SEQEXEC                                 TELESCOP        0       ""      "Name of telescope (Gemini-North|Gemini-South)"
+ITEM	GPI	OBS_PREP	TELESCOP	0	STRING	true	[Gemini-South]	CONSTANT	TELESCOP	0	[]	[Name of telescope (Gemini-North|Gemini-South)]	RIGHT ['Gemini-South']
+ITEM	GPI	OBS_PREP	TRKEPOCH	0	DOUBLE	true	[NONE]	SEQEXEC	TRKEPOCH	0	[]	[Differential tracking reference epoch]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	TRKEQUIN	0	DOUBLE	true	[NONE]	SEQEXEC	TRKEQUIN	0	[]	[Tracking equinox]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	TRKFRAME	0	STRING	true	[NONE]	SEQEXEC	TRKFRAME	0	[]	[Tracking co-ordinate]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_START_ACQ	UT	0	STRING	true	[NONE]	SEQEXEC	UT	0	[]	[UTC at start of exposure]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	WAVELENG	0	DOUBLE	true	[NONE]	SEQEXEC	WAVELENG	0	[]	[Effective Target Wavelength (A)]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	WINDDIRE	0	DOUBLE	true	[NONE]	SEQEXEC	WINDDIRE	0	[]	[The wind direction (degrees).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	WINDSPEE	0	DOUBLE	true	[NONE]	SEQEXEC	WINDSPEE	0	[]	[The wind speed (m/s).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	WINDSPE2	0	DOUBLE	true	[NONE]	SEQEXEC	WINDSPE2	0	[]	[The wind speed (mph).]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	XOFFSET	0	DOUBLE	true	[NONE]	SEQEXEC	XOFFSET	0	[]	[Telescope offset in x in arcsec]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	YOFFSET	0	DOUBLE	true	[NONE]	SEQEXEC	YOFFSET	0	[]	[Telescope offset in y in arcsec]	LEFT Invalid FITS Double Value: NONE
+EMPTY
+COMMENT	#
+COMMENT	# External Sensor information
+COMMENT	#
+ITEM	GPI	OBS_START_ACQ	DIMMSEE	0	DOUBLE	false	[NONE]	EPICS	ws:seeFwhm	0	[]	[DIMM tower seeing [arcsec], start of exposure value]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	DIMTSTMP	0	INT	true	[999]	STATUS	gpi:dimmMinsSince	0	[]	[DIMM time stamp, minutes since last update. Valid for ALL DIMM values]	RIGHT [                 999]
+ITEM	GPI	OBS_START_ACQ	MASSSEE	0	DOUBLE	false	[NONE]	EPICS	ws:massFsee	0	[]	[MASS Seeing of the free atmosphere [arcsec]]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	MASTSTMP	0	INT	true	[999]	STATUS	gpi:massMinsSince	0	[]	[MASS time stamp, minutes since last update. Valid for ALL MASS values]	RIGHT [                 999]
+ITEM	GPI	OBS_START_ACQ	DIMFRIED	0	DOUBLE	false	[NONE]	EPICS	ws:seeR0	0	[]	[DIMM measured Fried parameter]	LEFT Invalid FITS Double Value: NONE
+EMPTY
+ITEM	GPI	OBS_START_ACQ	MASSTAU	0	DOUBLE	false	[NONE]	EPICS	ws:massTau	0	[]	[MASS estimated Tau]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	WINDM2	0	DOUBLE	false	[NONE]	EPICS	ws:tpUaTeSpeed3D	0	[]	[Wind measured at M2 (top) [m/s]]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	WINDM2DR	0	DOUBLE	false	[NONE]	EPICS	ws:tpUaTeWindAz	0	[]	[Wind direction measured at M2 (top) Azimuth [degrees from N]]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	MASSISOP	0	DOUBLE	false	[NONE]	EPICS	ws:massIsop1	0	[]	[MASS Isoplanatic angle [arcsec]]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	MASS05CN	0	DOUBLE	false	[NONE]	EPICS	ws:massJ05X	0	[%.3f]	[MASS CN2 profile 0.5km]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	MASS1CN2	0	DOUBLE	false	[NONE]	EPICS	ws:massJ1X	0	[%.3f]	[MASS CN2 profile 1km]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	MASS2CN2	0	DOUBLE	false	[NONE]	EPICS	ws:massJ2X	0	[%.3f]	[MASS CN2 profile 2km]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	MASS4CN2	0	DOUBLE	false	[NONE]	EPICS	ws:massJ4X	0	[%.3f]	[MASS CN2 profile 4km]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	MASS8CN2	0	DOUBLE	false	[NONE]	EPICS	ws:massJ8X	0	[%.3f]	[MASS CN2 profile 8km]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_START_ACQ	MASS16CN	0	DOUBLE	false	[NONE]	EPICS	ws:massJ16X	0	[%.3f]	[MASS CN2 profile 16km]	LEFT Invalid FITS Double Value: NONE
+EMPTY
+COMMENT	#
+COMMENT	# GPI Related
+COMMENT	#
+COMMENT	#   GPI          OBS_PREP          SPECTYPE          0      STRING          T                   NONE  ODB                                         NONE        0       ""      "Spectral type of the object if science observation"
+ITEM	GPI	OBS_PREP	HMAG	0	DOUBLE	true	[NONE]	STATUS	gpi:cal:magH	0	[]	[H magnitude of the target]	LEFT Invalid FITS Double Value: NONE
+ITEM	GPI	OBS_PREP	STMAG	0	DOUBLE	true	[NONE]	STATUS	gpi:starIntensity	0	[]	[I magnitude of the target]	LEFT Invalid FITS Double Value: NONE
+EMPTY
+COMMENT	# MEF related
+EMPTY
+ITEM	GPI	OBS_START_ACQ	EXTEND	0	STRING	true	[T]	INSTRUMENT	none	0	[]	[FITS dataset may contain extensions]	RIGHT ['T       ']
+ITEM	GPI	OBS_START_ACQ	NEXTEND	0	INT	true	[4]	INSTRUMENT	none	0	[]	[Number of image extensions]	RIGHT [                   4]
+ITEM	GPI	OBS_START_ACQ	INHERIT	1	BOOLEAN	true	[F]	CONSTANT	none	0	[]	[Inherit the primary header]	RIGHT [                   F]
+ITEM	GPI	OBS_START_ACQ	INHERIT	2	BOOLEAN	true	[F]	CONSTANT	none	0	[]	[Inherit the primary header]	RIGHT [                   F]
+ITEM	GPI	OBS_START_ACQ	EXTVER	1	INT	true	[1]	INSTRUMENT	none	0	[]	[Number assigned to the FITS extension]	RIGHT [                   1]
+ITEM	GPI	OBS_START_ACQ	EXTVER	2	INT	true	[3]	INSTRUMENT	none	0	[]	[Number assigned to the FITS extension]	RIGHT [                   3]
+ITEM	GPI	OBS_START_ACQ	EXTNAME	1	STRING	true	[SCI]	INSTRUMENT	none	0	[]	[Extension Name]	RIGHT ['SCI     ']
+ITEM	GPI	OBS_START_ACQ	EXTNAME	2	STRING	true	[VAR]	INSTRUMENT	none	0	[]	[Extension Name]	RIGHT ['VAR     ']
+COMMENT	#   GPI          OBS_START_ACQ     EXTNAME           3      STRING          T                    DQ   INSTRUMENT                                  none        0       ""      "Extension Name"
+COMMENT	#   GPI          OBS_START_ACQ     EXTNAME           4      STRING          T                   MDF   INSTRUMENT                                  none        0       ""      "Extension Name"
+EMPTY
+COMMENT	#
+COMMENT	# AO System
+COMMENT	#
+ITEM	GPI	OBS_START_ACQ	AOWFE	0	DOUBLE	false	[0]	STATUS	gpi:ao:aoRmsWavefrontError	0	[%.2f]	[Average wavefront residual error during exposure]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CALON	0	STRING	false	[F]	STATUS	gpi:aoReadingCalData.gemini	0	[]	[Is OIWFS currently reacting to data from the CAL system]	RIGHT ['F       ']
+ITEM	GPI	OBS_START_ACQ	AOON	0	STRING	false	[F]	STATUS	gpi:aoLoopRunning.gemini	0	[]	[Is the GPI servo loop running?]	RIGHT ['F       ']
+ITEM	GPI	OBS_START_ACQ	OPTON	0	STRING	false	[F]	STATUS	gpi:ao:optimization.gemini	0	[]	[Optimizing wavefront]	RIGHT ['F       ']
+COMMENT	#   GPI         OBS_START_ACQ      AOZERN1           0      DOUBLE         T                UNKNOWN   STATUS               gpi:ao:aoZernikes_0                0       ""      "The persistent GPI Zernike corrections  for M1"
+COMMENT	#   GPI         OBS_START_ACQ      AOZERN2           0      DOUBLE         T                UNKNOWN   STATUS               gpi:ao:aoZernikes_1                0       ""      "The persistent GPI Zernike corrections  for M1"
+COMMENT	#   GPI         OBS_START_ACQ      AOZERN3           0      DOUBLE         T                UNKNOWN   STATUS               gpi:ao:aoZernikes_2                0       ""      "The persistent GPI Zernike corrections  for M1"
+COMMENT	#   GPI         OBS_START_ACQ      AOZERN4           0      DOUBLE         T                UNKNOWN   STATUS               gpi:ao:aoZernikes_3                0       ""      "The persistent GPI Zernike corrections  for M1"
+COMMENT	#   GPI         OBS_START_ACQ      AOZERN5           0      DOUBLE         T                UNKNOWN   STATUS               gpi:ao:aoZernikes_4                0       ""      "The persistent GPI Zernike corrections  for M1"
+COMMENT	#   GPI         OBS_START_ACQ      AOZERN6           0      DOUBLE         T                UNKNOWN   STATUS               gpi:ao:aoZernikes_5                0       ""      "The persistent GPI Zernike corrections  for M1"
+ITEM	GPI	OBS_START_ACQ	AOFRAMES	0	DOUBLE	false	[0]	STATUS	gpi:ao:cameraFrameRate	0	[%.2f]	[AO camera frame rate]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	M2OFFLOA	0	STRING	false	[F]	STATUS	gpi:ao:m2Offloading.gemini	0	[]	[m2 offloading]	RIGHT ['F       ']
+ITEM	GPI	OBS_START_ACQ	CALTIP	0	DOUBLE	false	[0]	STATUS	gpi:cal:rmsTip	0	[%.2f]	[Measured LOWFS TIP (cal.calTarget.calTargetPandCtip)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CALTILT	0	DOUBLE	false	[0]	STATUS	gpi:cal:rmsTilt	0	[%.2f]	[Measured LOWFS TILT (cal.calTarget.calTargetPandCtilt)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CALFOCU	0	DOUBLE	false	[0]	STATUS	gpi:cal:rmsFocus	0	[%.2f]	[Measured LOWFS FOCUS (cal.calTarget.calTargetPandCfocus)]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	RMSERR	0	DOUBLE	false	[0]	STATUS	gpi:ao:aoRmsWavefrontError	0	[%.2f]	[RMS Wavefront Error]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	AVGRNOT	0	DOUBLE	false	[0]	STATUS	gpi:ao:roAverage	0	[%.2f]	[r0 average estimate]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	FLUX	0	DOUBLE	false	[0]	STATUS	gpi:ao:flux	0	[%.2f]	[AO average Flux reported]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CALLOOP	0	STRING	false	[0]	STATUS	gpi:cal:correcting.gemini	0	[]	[CAL offloading loop status]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	AOCLOOP	0	STRING	false	[0]	STATUS	gpi:aoc:tweeterLoop.gemini	0	[]	[AOC offloading loop status]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	WOFLOOP	0	STRING	false	[0]	STATUS	gpi:aoc:wooferLoop.gemini	0	[]	[Woofer offloading loop status]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	AOTTLOOP	0	STRING	false	[0]	STATUS	gpi:aoc:tipTiltLoop.gemini	0	[]	[TIP/TILT offloading loop status]	RIGHT ['0       ']
+ITEM	GPI	OBS_START_ACQ	AOMINSNR	0	DOUBLE	false	[0]	STATUS	gpi:ao:minAoSnr	0	[%.2f]	[AO Minimum SNR setting]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CALBTIP	0	DOUBLE	false	[0]	STATUS	gpi:aoWfsCalBiasTip	0	[%.2f]	[CAL tip bias level]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CALBTILT	0	DOUBLE	false	[0]	STATUS	gpi:aoWfsCalBiasTilt	0	[%.2f]	[CAL tilt bias level]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	CALFOCUS	0	DOUBLE	false	[0]	STATUS	gpi:aoWfsCalBiasFocus	0	[%.2f]	[CAL focus bias level]	RIGHT ['0.00    ']
+ITEM	GPI	OBS_START_ACQ	M1OFLOAD	0	STRING	false	[0]	STATUS	gpi:m1Offloading.gemini	0	[]	[M1 offloading]	RIGHT ['0       ']
+EMPTY
+COMMENT	# Software version
+ITEM	GPI	OBS_PREP	GMPVER	0	STRING	true	[NONE]	PROPERTY	gmp.version	0	[]	[Version number of GMP software]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	GDSVER	0	STRING	true	[NONE]	PROPERTY	gmp.version	0	[]	[Version number of GDS software]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	IFSVER	0	STRING	true	[NONE]	STATUS	gpi:ifs.version	0	[]	[Version number of GPI IFS software]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	AOVER	0	STRING	true	[NONE]	STATUS	gpi:aoc.version	0	[]	[Version number of GPI AO software]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	CALVER	0	STRING	true	[NONE]	STATUS	gpi:cal.version	0	[]	[Version number of GPI CAL software]	RIGHT ['NONE    ']
+ITEM	GPI	OBS_PREP	TLCVER	0	STRING	true	[NONE]	STATUS	gpi:tlcVersion	0	[]	[Version number of GPI TLC software]	RIGHT ['NONE    ']
+EMPTY
+--- validation
+ERROR	Keyword config item `PAR_ANG` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `DIMMSEE` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASSSEE` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `DIMFRIED` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASSTAU` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `WINDM2` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `WINDM2DR` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASSISOP` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASS05CN` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASS1CN2` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASS2CN2` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASS4CN2` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASS8CN2` has invalid default: Invalid FITS Double Value: NONE
+ERROR	Keyword config item `MASS16CN` has invalid default: Invalid FITS Double Value: NONE
