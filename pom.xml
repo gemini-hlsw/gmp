@@ -28,9 +28,9 @@
         <!-- xstream/jettison are needed by the STOMP connector for the jms-map-json transformation -->
         <xstream.version>1.4.21</xstream.version>
         <jettison.version>1.5.4</jettison.version>
-        <fs2.version>3.9.3</fs2.version>
-        <http4s.version>0.23.23</http4s.version>
-        <log4s.version>1.10.0-M6</log4s.version>
+        <fs2.version>3.16.0</fs2.version>
+        <http4s.version>0.23.39</http4s.version>
+        <log4s.version>1.10.0</log4s.version>
         <jaxb.api.version>4.0.4</jaxb.api.version>
         <jaxb.runtime.version>4.0.9</jaxb.runtime.version>
         <jaxb-plugin.version>4.0.16</jaxb-plugin.version>
@@ -38,10 +38,11 @@
         <scalatest.version>3.2.20</scalatest.version>
         <scalatestplus-junit.version>3.2.20.0</scalatestplus-junit.version>
         <scalatestplus-mockito.version>3.2.20.0</scalatestplus-mockito.version>
-        <scala-plugin.version>4.10.0</scala-plugin.version>
+        <scala-plugin.version>4.10.1</scala-plugin.version>
         <mockito.version>5.23.0</mockito.version>
         <junit.version>4.13.2</junit.version>
-        <scala.xml.version>2.4.0</scala.xml.version>
+        <scala.xml.version>2.5.0</scala.xml.version>
+        <scala.parser-combinators.version>2.5.0</scala.parser-combinators.version>
         <slf4j.api.version>1.7.30</slf4j.api.version>
         <logback.version>1.2.13</logback.version>
         <maven-release-plugin.version>3.0.0-M1</maven-release-plugin.version>
@@ -598,7 +599,7 @@
             <dependency>
                 <groupId>org.scala-lang.modules</groupId>
                 <artifactId>scala-parser-combinators_2.13</artifactId>
-                <version>1.1.2</version>
+                <version>${scala.parser-combinators.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.scala-lang.modules</groupId>
