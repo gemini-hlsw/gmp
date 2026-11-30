@@ -51,9 +51,27 @@ complexity tax and the rotting pax ecosystem forever).
    root, and launcher; delete Felix/pax/OSGi APIs; prove parity against
    today's behavior on the same JVM (app boots, rewritten integration tests
    pass, all instrument distributions produce working artifacts).
-3. **Stage 3 — JDK 25.** Bump the JDK only after Stage 2 has landed, in
-   its own change, so JVM breakage (removed JavaEE APIs, encapsulated JDK
-   internals) is never confused with de-OSGi breakage.
+3. **Stage 3 — JDK 25 (done 2026-10-02).** Bumped to JDK 25 and Scala
+   2.13.18. Kept separate from Stage 2 so JVM breakage (removed JavaEE APIs,
+   encapsulated JDK internals) is never confused with de-OSGi breakage. What
+   the JVM actually forced:
+   - JAXB left the JDK in 11: the four XML-configured modules now depend on
+     `jakarta.xml.bind-api` + `jaxb-runtime` and generate with
+     `org.jvnet.jaxb:jaxb-maven-plugin`. Imports moved from `javax.xml.bind`
+     to `jakarta.xml.bind`; the generated classes previously committed under
+     `gmp-status-simulator/src/main/java` are now generated into `target/`.
+   - The `gds-fp` OSGi fat bundle (fs2/http4s/circe plus its own copy of the
+     Scala library) is rejected by the stricter zip parser in modern JDKs
+     and would clash with Scala 2.13.18 anyway. `gds` now depends directly on
+     `fs2-io`, `http4s-ember-server`, `http4s-dsl`, `http4s-circe` and
+     `log4s` at the versions the bundle pinned.
+   - Build plugins that predate the module system were bumped (compiler
+     3.14, surefire/failsafe 3.5, scala-maven-plugin 4.10, source plugin
+     3.3); `-Xverify:none` and the `-Xbootclasspath/p:` surefire argLine are
+     gone. Mockito moved to 5.x (ByteBuddy support for recent class files).
+   - ActiveMQ 5.6.0 did **not** need to change: the broker, the vm://
+     transport and failover all work on JDK 25 and the end-to-end test
+     passes. Upgrading it remains optional follow-up work.
 
 ## Considered and rejected
 

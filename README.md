@@ -14,11 +14,11 @@ If you want to deploy the system on other platform, you will need to compile the
 
 ## Dependencies 
 The only dependencies we need for GMP and GIAPI-glue are as follows.
-* Java JDK 1.8
+* Java JDK 25
 * GCC greater than 4.8.1.
 
 If you are on Rocky 8, you could use the following commands:
-* dnf -y install java-1.8.0-openjdk-devel
+* dnf -y install java-25-openjdk-devel
 * dnf -y group install "Development Tools"
 
 ## Deployment instructions. 
@@ -63,8 +63,8 @@ When you execute the last command you will see in the any-command standard outpu
 
 # Build GMP from source code and deploy locally
 ## Requirements
-* Java JDK 1.8
-* Maven 3, version 3.0.3 or higher.
+* Java JDK 25
+* Maven 3.9 or higher.
 
 ## Build 
 At the top level run
@@ -106,15 +106,11 @@ The logs are located under logs/gmp.log
 ##  Integration tests
 Most tests in the project are unit test but there are some integration tests are identified by classes ending with IT unlike unit tests that end in Test.
 
-Integration tests are not run by default to make the builds faster and the normal mvn test target won't execute them.
+Integration tests run in the `verify` phase, so `mvn install` executes both unit and integration tests. `mvn test` runs only the unit tests, and `-DskipTests` skips both.
 
-To run the integration tests manually you need to issue:
-```
-mvn install failsafe:integration-test failsafe:verify
-```
 If you wish to run a single integration test you can add to the command line the system variable it.test with the classname of the test you want to write like
 ```
-mvn -Dit.test=<classname> install failsafe:integration-test failsafe:verify
+mvn -Dit.test=<classname> verify
 ```
 For more options check (link) [http://maven.apache.org/plugins/maven-failsafe-plugin/examples/single-test.html]
 

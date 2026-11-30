@@ -6,13 +6,13 @@ This is the gmp backend service for all the ISD new generations.
 
 ### Requirements
 
-- Java 8
+- Java 25
 - Maven version 3.9.12
 
 If you have multiple java versions, please make sure you are using the right one. The desired java version can be set using the environment variable `JAVA_HOME`:
 
 ```bash
-export JAVA_HOME=/path/to/java/8
+export JAVA_HOME=/path/to/java/25
 ```
 
 Maven can be installed using your OS package manager, brew, apt, dnf, pacman.
