@@ -116,6 +116,12 @@
             </properties>
         </profile>
         <profile>
+            <id>scorpio</id>
+            <properties>
+                <gmp.instance>scorpio</gmp.instance>
+            </properties>
+        </profile>
+        <profile>
             <id>production</id>
             <build>
                 <plugins>

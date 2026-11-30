@@ -53,6 +53,7 @@ import edu.gemini.epics.impl.EpicsReaderImpl
 import edu.gemini.epics.impl.EpicsWriterImpl
 import edu.gemini.gmp.status.translator.LocalStatusItemTranslator
 import edu.gemini.gmp.top.TopImpl
+import edu.gemini.isd.scorpio.ScorpioIsd
 import edu.gemini.jms.activemq.broker.ActiveMQBrokerComponent
 import edu.gemini.jms.activemq.broker.ConfigDefaults
 import edu.gemini.jms.activemq.provider.ActiveMQJmsProvider
@@ -263,6 +264,24 @@ final class GmpApp(servicesDir: java.nio.file.Path) {
     val health = new Health(n, t, statusSetter, StaticBundlesDatabase)
     jmsArtifacts += health
     onStop("Health")(health.stopService())
+  }
+
+  // Scorpio ISD websocket backend
+  for {
+    c <- config.first("edu.gemini.isd.scorpio.ScorpioIsd")
+    f <- c.get("statusItemsFile").orElse { missing("ScorpioIsd", c); None }
+  } {
+    val isd = new ScorpioIsd(Paths.get(f), c.intValue("port").getOrElse(7000))
+    // A busy port must not take down the rest of GMP
+    try {
+      isd.start()
+      aggregate.bindStatusHandler(isd.getStatusHandler)
+      onStop("ScorpioIsd")(isd.stop())
+    } catch {
+      case e: Exception =>
+        logger.severe(s"Scorpio ISD failed to start: ${e.getMessage}")
+        isd.stop()
+    }
   }
 
   // 11. TCS / PCS / simulators

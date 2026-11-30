@@ -4,32 +4,23 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import edu.gemini.isd.scorpio.utils.StatusNameDictionary;
-import org.osgi.framework.BundleContext;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class ConfigurationReader {
     private static final Logger LOG = Logger.getLogger(ConfigurationReader.class.getName());
-    private static final String STATUS_CONFIG_RELATIVE_PATH = "services/edu.gemini.isd.statusItemsConfiguration.json";
-
     /**
      * This method process the configuration file to a string Set.
      * First looks for the ActiveInstrument value and search inside the key with the same value of ActiveInstrument and collect every defined item
-     * @param context of the bundle
+     * @param configPath the status items JSON file
      * @return the set of Status Items
      */
-    public static Set<String> loadStatusItems(BundleContext context) {
-        String confBase = context.getProperty("conf.base");
-        if (confBase == null || confBase.trim().isEmpty()) {
-            confBase = "src/main/config";
-        }
-        Path configPath = Paths.get(confBase, STATUS_CONFIG_RELATIVE_PATH);
+    public static Set<String> loadStatusItems(Path configPath) {
         if (!Files.exists(configPath)) {
             LOG.warning("Status config not found at " + configPath + ". No status items will be tracked.");
             return Collections.emptySet();

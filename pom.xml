@@ -279,6 +279,11 @@
                 <version>1.2.18-SNAPSHOT</version>
             </dependency>
             <dependency>
+                <groupId>edu.gemini.isd</groupId>
+                <artifactId>isd</artifactId>
+                <version>0.0.1-SNAPSHOT</version>
+            </dependency>
+            <dependency>
                 <groupId>edu.gemini.aspen.gmp</groupId>
                 <artifactId>gmp-heartbeat</artifactId>
                 <version>0.6.18-SNAPSHOT</version>
@@ -729,10 +734,10 @@
         <module>gmp-top</module>
         <module>gmp-epics-to-status</module>
         <module>gds</module>
+        <module>edu.gemini.isd</module>
         <module>gmp-main</module>
         <module>gds-config-validator</module>
         <module>distribution</module>
-        <module>edu.gemini.isd</module>
     </modules>
 
     <distributionManagement>

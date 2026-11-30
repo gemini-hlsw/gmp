@@ -167,6 +167,10 @@
             <artifactId>gmp-health</artifactId>
         </dependency>
         <dependency>
+            <groupId>edu.gemini.isd</groupId>
+            <artifactId>isd</artifactId>
+        </dependency>
+        <dependency>
             <groupId>edu.gemini.aspen.gmp</groupId>
             <artifactId>gmp-heartbeat</artifactId>
         </dependency>
