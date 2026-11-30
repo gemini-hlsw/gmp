@@ -42,7 +42,7 @@ public class WebsocketController {
                 }
             }, 0, 1, TimeUnit.SECONDS);
 
-            System.out.println("scorpio-isd: Javalin-websocket started on ws://localhost:7000/ws");
+            LOG.info("scorpio-isd: Javalin-websocket started on ws://localhost:" + port + "/ws");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -97,7 +97,7 @@ public class WebsocketController {
         if (newItems.isEmpty()){
             return;
         }
-        
+
         // Start the delivery of status to every client
         for (WsContext c : activeSessions) {
             try{

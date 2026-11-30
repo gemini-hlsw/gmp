@@ -6,12 +6,10 @@ This is the gmp backend service for all the ISD new generations.
 
 ### Requirements
 
-- Java version 1.8.0_472
+- Java 8
 - Maven version 3.9.12
 
-If you have multiple java versions, please make sure you are using the right one. The desired java version can be set using the environment variable `JAVA_HOME`, in ArchLinux it can be done using the command `sudo archlinux-java set java-8-openjdk`.
-
-Using bash shell it can be done using:
+If you have multiple java versions, please make sure you are using the right one. The desired java version can be set using the environment variable `JAVA_HOME`:
 
 ```bash
 export JAVA_HOME=/path/to/java/8
@@ -35,13 +33,22 @@ mvn install -Dmaven.test.skip=true -rf :isd
 
 ## Usage
 
-After compiling the project, the backend can be started using the following command:
+The ISD backend only runs in the Scorpio instance of GMP. Its configuration lives in `instances/scorpio/src/main/config/services/`:
+
+- `edu.gemini.isd.scorpio.ScorpioIsd-default.cfg` sets the websocket `port` (default `7000`, url `ws://localhost:7000/ws/`) and the `statusItemsFile` to stream
+- `edu.gemini.isd.statusItemsConfiguration.json` lists the status items
+
+Build and run the Scorpio distribution:
 
 ```bash
-mvn -Dmaven.test.skip=true pax:run
+mvn -DskipTests -Pproduction,scorpio install
+tar -xzf distribution/target/gmp-server-*.tar.gz
+cd gmp-server-*/ && bin/start.sh
 ```
 
-The previous command will start the websocket server using the default url `ws://localhost:7000/ws/`.
+A plain `mvn -pl gmp-main exec:java` uses the base configuration and does not start the ISD.
+
+On macOS port 7000 is taken by the AirPlay receiver; change `port` or disable AirPlay Receiver. If the port is busy GMP logs an error and keeps running without the ISD.
 
 After the webscocket service is started the server will:
 
