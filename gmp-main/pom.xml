@@ -11,7 +11,6 @@
     <properties>
         <bundle.symbolicName>edu.gemini.aspen.gmp.main</bundle.symbolicName>
         <bundle.namespace>edu.gemini.aspen.gmp.main</bundle.namespace>
-        <scala.lib.suffix>2.13</scala.lib.suffix>
     </properties>
 
     <modelVersion>4.0.0</modelVersion>

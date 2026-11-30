@@ -84,7 +84,7 @@ class InMemoryStatusItemTranslatorTest {
     translator.start
     val good = new HealthStatus(top.buildStatusItemName("new"), Health.GOOD)
     translator.update(new BasicStatus[Int](top.buildStatusItemName("old"), 0))
-    verify(aggregate).update(any(classOf[StatusItem[_]]))
+    verify(aggregate).update(any[StatusItem[Any]]())
   }
 
   @Test def testTranslationTwiceUpdate():Unit = {
@@ -95,7 +95,7 @@ class InMemoryStatusItemTranslatorTest {
     val translator = new InMemoryStatusItemTranslator(top, aggregate, db, file)
     translator.start
     translator.update(new BasicStatus[Int](top.buildStatusItemName("twice"), 0))
-    verify(aggregate, times(2)).update(any(classOf[StatusItem[_]]))
+    verify(aggregate, times(2)).update(any[StatusItem[Any]]())
   }
 
   @Test def testTranslateOnStart():Unit = {
@@ -109,7 +109,7 @@ class InMemoryStatusItemTranslatorTest {
     db.update(original2)
     val translator = new InMemoryStatusItemTranslator(top, aggregate, db, file)
     translator.start
-    verify(aggregate, times(1)).update(any(classOf[StatusItem[_]]))
+    verify(aggregate, times(1)).update(any[StatusItem[Any]]())
   }
 
   @Test def testTranslateString():Unit = {
@@ -128,7 +128,7 @@ class InMemoryStatusItemTranslatorTest {
     assertEquals("D", translator.translate(another).head.getValue)
 
     translator.update(original)
-    verify(aggregate, times(1)).update(any(classOf[StatusItem[_]]))
+    verify(aggregate, times(1)).update(any[StatusItem[Any]]())
   }
 
   @Test def testTranslateStringDefault():Unit = {
@@ -142,6 +142,6 @@ class InMemoryStatusItemTranslatorTest {
     assertEquals("gpi:target", translator.translate(original).head.getName)
     assertEquals("UNKNOWN", translator.translate(original).head.getValue)
     translator.update(original)
-    verify(aggregate, times(1)).update(any(classOf[StatusItem[_]]))
+    verify(aggregate, times(1)).update(any[StatusItem[Any]]())
   }
 }

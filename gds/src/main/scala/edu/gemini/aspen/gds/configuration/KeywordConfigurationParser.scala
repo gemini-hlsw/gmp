@@ -86,18 +86,18 @@ class KeywordConfigurationParser extends RegexParsers {
   // Default value can be anything that does not contain spaces or is in quotes
   def defaultValue = defaultValueInQuotes | defaultValueNonQuotes
 
-  def defaultValueNonQuotes = """[^'"\s]+""".r ^^ { x: String =>
+  def defaultValueNonQuotes = """[^'"\s]+""".r ^^ { (x: String) =>
     DefaultValue(x)
   }
 
-  def defaultValueInQuotes = "\"" ~> internalComment <~ "\"" ^^ { x: String =>
+  def defaultValueInQuotes = "\"" ~> internalComment <~ "\"" ^^ { (x: String) =>
     DefaultValue(x)
   }
 
   def keywordSource = KeywordSource.validationRegex.r ^^ Enumerated[KeywordSource].unsafeFromTag
 
   // Default value can be anything that does not contain a space
-  def channelName = """[:\w\.\]\[]+""".r ^^ { x: String =>
+  def channelName = """[:\w\.\]\[]+""".r ^^ { (x: String) =>
     Channel(x)
   }
 

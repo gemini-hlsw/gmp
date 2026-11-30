@@ -12,7 +12,6 @@
     <properties>
         <bundle.symbolicName>edu.gemini.aspen.gds</bundle.symbolicName>
         <bundle.namespace>edu.gemini.aspen.gds</bundle.namespace>
-        <scala.lib.suffix>2.13</scala.lib.suffix>
     </properties>
 
     <modelVersion>4.0.0</modelVersion>
@@ -32,39 +31,13 @@
                 <artifactId>scala-maven-plugin</artifactId>
                 <version>${scala-plugin.version}</version>
                 <configuration>
-                    <!-- values obtained from the sbt-tpolecat plugin on github. May need to be adjusted with version changes. -->
+                    <!-- Scala 3 equivalents of the sbt-tpolecat warnings; any warning fails the build -->
                     <args combine.children="append">
                         <arg>-language:implicitConversions</arg>
-                        <arg>-Xfatal-warnings</arg>
-                        <arg>-Xlint:adapted-args</arg>
-                        <arg>-Xlint:constant</arg>
-                        <arg>-Xlint:deprecation</arg>
-                        <arg>-Xlint:inaccessible</arg>
-                        <arg>-Xlint:infer-any</arg>
-                        <arg>-Xlint:missing-interpolator</arg>
-                        <arg>-Xlint:nullary-unit</arg>
-                        <arg>-Xlint:option-implicit</arg>
-                        <arg>-Xlint:package-object-classes</arg>
-                        <arg>-Xlint:poly-implicit-overload</arg>
-                        <arg>-Xlint:private-shadow</arg>
-                        <arg>-Xlint:stars-align</arg>
-                        <arg>-Xlint:strict-unsealed-patmat</arg>
-                        <arg>-Xlint:type-parameter-shadow</arg>
-                        <arg>-Xlint:byname-implicit</arg>
-                        <arg>-Wunused:nowarn</arg>
-                        <arg>-Wdead-code</arg>
-                        <arg>-Wextra-implicit</arg>
-                        <arg>-Wnumeric-widen</arg>
-                        <arg>-Wunused:implicits</arg>
-                        <arg>-Wunused:explicits</arg>
-                        <arg>-Wunused:imports</arg>
-                        <arg>-Wunused:locals</arg>
-                        <arg>-Wunused:params</arg>
-                        <arg>-Wunused:patvars</arg>
-                        <arg>-Wunused:privates</arg>
+                        <arg>-Werror</arg>
+                        <arg>-Wunused:all</arg>
                         <arg>-Wvalue-discard</arg>
-                        <arg>-Vimplicits</arg>
-                        <arg>-Vtype-diffs</arg>
+                        <arg>-Wnonunit-statement</arg>
                     </args>
                 </configuration>
             </plugin>
@@ -86,36 +59,29 @@
         </dependency>
         <dependency>
             <groupId>co.fs2</groupId>
-            <artifactId>fs2-io_2.13</artifactId>
+            <artifactId>fs2-io_${scala.binary.version}</artifactId>
         </dependency>
         <dependency>
             <groupId>org.http4s</groupId>
-            <artifactId>http4s-ember-server_2.13</artifactId>
+            <artifactId>http4s-ember-server_${scala.binary.version}</artifactId>
         </dependency>
         <dependency>
             <groupId>org.http4s</groupId>
-            <artifactId>http4s-dsl_2.13</artifactId>
+            <artifactId>http4s-dsl_${scala.binary.version}</artifactId>
         </dependency>
         <dependency>
             <groupId>org.http4s</groupId>
-            <artifactId>http4s-circe_2.13</artifactId>
+            <artifactId>http4s-circe_${scala.binary.version}</artifactId>
         </dependency>
         <dependency>
             <groupId>org.log4s</groupId>
-            <artifactId>log4s_2.13</artifactId>
+            <artifactId>log4s_${scala.binary.version}</artifactId>
         </dependency>
 
         <!-- for the configuration file -->
         <dependency>
             <groupId>org.scala-lang.modules</groupId>
-            <artifactId>scala-parser-combinators_${scala.lib.suffix}</artifactId>
-        </dependency>
-
-        <!-- I think something in gds-fs2 needs this, not sure -->
-        <dependency>
-            <groupId>org.scala-lang</groupId>
-            <artifactId>scala-reflect</artifactId>
-            <version>${scala-lang.version}</version>
+            <artifactId>scala-parser-combinators_${scala.binary.version}</artifactId>
         </dependency>
     </dependencies>
 

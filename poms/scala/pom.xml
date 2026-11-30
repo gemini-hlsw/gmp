@@ -51,7 +51,7 @@
                         <arg>-unchecked</arg>
                         <arg>-deprecation</arg>
                         <arg>-feature</arg>
-                        <arg>-explaintypes</arg>
+                        <arg>-explain-types</arg>
                     </args>
                 </configuration>
             </plugin>
@@ -96,7 +96,7 @@
                     <arg>-unchecked</arg>
                     <arg>-deprecation</arg>
                     <arg>-feature</arg>
-                    <arg>-explaintypes</arg>
+                    <arg>-explain-types</arg>
                 </args>
             </configuration>
         </plugin-->

@@ -10,7 +10,7 @@ The two primary subsystems are:
 - **GMP** — routes sequence commands from the OCS to instruments over JMS, manages EPICS access, status, and heartbeats
 - **GDS** (Gemini Data System) — collects FITS header keywords at observation events and writes them into FITS files
 
-The codebase is mixed Java/Scala. GIAPI and GMP core are Java; GDS is Scala 2.13.
+The codebase is mixed Java/Scala. GIAPI and GMP core are Java; GDS and the other Scala modules are Scala 3.3 LTS (see `docs/adr/0002-scala-3.md`).
 
 Stage 2 of the OSGi removal is complete: the app boots through the `gmp-main` composition root. Stage 3 moved the build to JDK 25 — see `docs/adr/0001-remove-osgi.md`.
 
