@@ -64,7 +64,7 @@
         </dependency>
         <dependency>
             <groupId>org.scala-lang</groupId>
-            <artifactId>scala-library</artifactId>
+            <artifactId>scala3-library_${scala.binary.version}</artifactId>
         </dependency>
     </dependencies>
 </project>

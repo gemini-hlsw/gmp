@@ -78,7 +78,6 @@ object GDSConfigValidator {
             val results = result.get map {
               case Some(x: KeywordConfigurationItem) => x.toString
               case Some(x: Comment) => x.comment
-              case Some(_) => sys.error("Should not happen")
               case None => "\n"
             }
             for (res <- results) {

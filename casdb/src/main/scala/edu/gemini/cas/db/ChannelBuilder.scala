@@ -12,16 +12,15 @@ class ChannelBuilder(filename: String) {
   private val channelFactory = new ChannelAccessServerImpl
   channelFactory.start()
 
-  val channels:Seq[Channel[_]] = src match {
-    case <channels>{channels @ _*}</channels> => {
-      for {channel @ <channel>{_*}</channel> <- channels
-        name        = (channel \\ "name").head.text
-        channelType = (channel \\ "type").head.text
-        value       = (channel \\ "value").head.text
-      } yield buildChannel(channelType, name, value)
-    }
-    case _ => sys.error("Bad format")
-  }
+  val channels: Seq[Channel[_]] =
+    if (src.label == "channels")
+      (src \ "channel").map { channel =>
+        val name        = (channel \\ "name").head.text
+        val channelType = (channel \\ "type").head.text
+        val value       = (channel \\ "value").head.text
+        buildChannel(channelType, name, value)
+      }
+    else sys.error("Bad format")
 
   private def buildChannel(channelType:String, name: String, value: String): Channel[_] = channelType.toLowerCase match {
     case "string"  => channelFactory.createChannel[String](name, value)

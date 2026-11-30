@@ -91,7 +91,7 @@ abstract class AbstractStatusItemTranslator(top: Top, xmlFileName: String) exten
     val result = for {
       item <- config.getMaps.getMap.asScala
     } yield toValue(item.getFrom)(fromTranslator) -> toValue(item.getTo)(toTranslator)
-    result.toMap
+    result.toMap[Any, Any]
   }
 
   def extract(config: StatusItemTranslatorConfiguration): List[(String, ItemTranslation[Any, Any])] =
