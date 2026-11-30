@@ -86,7 +86,7 @@ public class CommandSenderImpl implements CommandSender {
         //that must be completed at a later time, therefore the
         //Completion listener is ignored in this case. See GIAPI design
         //and use, section 10.6
-        LOG.info("Response for action ID " + action.getId() + " arrived: " + response + " in " + 
+        LOG.info("Response for action ID " + action.getId() + " arrived: " + response + " in " +
                 stopwatch.stop().elapsed(TimeUnit.MILLISECONDS) + " [ms]");
         if (response != null) {
             LOG.fine("Got response " + response + " for action ID " + action.getId());

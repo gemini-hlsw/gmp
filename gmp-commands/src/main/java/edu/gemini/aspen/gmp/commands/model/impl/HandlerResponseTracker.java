@@ -58,13 +58,12 @@ class HandlerResponseTracker {
         }
 
         /**
-         * Return the number of pending responses
-         * @return 
+         * @return the number of pending responses
          */
         public int getPendingResponses() {
           return pendingResponses.get();
         }
-        
+
         /**
          * Returns a summary of the results collected.
          * @return Summary of the results collected or an error response in
@@ -127,15 +126,13 @@ class HandlerResponseTracker {
     }
 
    /**
-    * Return the number of pending responses
-    *
-    * @return
+    * @return the number of pending responses for the action, 0 if it is not tracked
     */
     public int getPendingResponses(Action action) {
        ResponseHolder responseHolder = _actionResponsesMap.get(action);
-       return responseHolder.getPendingResponses();
+       return responseHolder == null ? 0 : responseHolder.getPendingResponses();
     }
-        
+
 
     /**
      * Get the response for the given action, if it has been completed

@@ -43,22 +43,22 @@ public class ApplySenderExecutor implements SequenceCommandExecutor {
             return HandlerResponse.createError(ERROR_MSG);
         } else {
             List<ConfigPath> applyHandlers = commandHandlers.getApplyHandlers();
-            LOG.fine("Execute action ID " + action.getId() + " got " + applyHandlers.size() + 
-                    " Apply Handlers (" + applyHandlers + ")");         
+            LOG.fine("Execute action ID " + action.getId() + " got " + applyHandlers.size() +
+                    " Apply Handlers (" + applyHandlers + ")");
 
             int expectedResponses = countExpectedResponses(config, ConfigPath.EMPTY_PATH, applyHandlers);
-            LOG.fine("Action action ID " + action.getId() + " expects " + expectedResponses + " responses");
+            LOG.fine("Action ID " + action.getId() + " expects " + expectedResponses + " responses");
 
             if (!canBeFullyHandled(config, applyHandlers)) {
-              LOG.severe("Action action ID " + action.getId() + " cannot be fully handled, there are missing handlers. return NOANSWER");
+              LOG.severe("Action ID " + action.getId() + " cannot be fully handled, there are missing handlers. return NOANSWER");
               
               return HandlerResponse.NOANSWER;
             }
             for (int i = 0; i < expectedResponses; i++) {
                 _actionManager.increaseRequiredResponses(action);
             }
-            
-             return getResponse(action, config, ConfigPath.EMPTY_PATH, sender, applyHandlers);
+
+            return getResponse(action, config, ConfigPath.EMPTY_PATH, sender, applyHandlers);
         }
     }
 
@@ -78,7 +78,6 @@ public class ApplySenderExecutor implements SequenceCommandExecutor {
         }
 
         //this analyzer will get the result answer from this part of the configuration
-        //List<ConfigPath> applyHandlers = commandHandlers.getApplyHandlers();
         if (applyHandlers.isEmpty()) return false;
 
         for (ConfigPath cp : configPathSet) {
@@ -111,7 +110,6 @@ public class ApplySenderExecutor implements SequenceCommandExecutor {
         }
 
         //this analyzer will get the result answer from this part of the configuration
-        //List<ConfigPath> applyHandlers = commandHandlers.getApplyHandlers();
 
         for (ConfigPath cp : configPathSet) {
             //get the sub-configuration
@@ -137,7 +135,7 @@ public class ApplySenderExecutor implements SequenceCommandExecutor {
      * @param sender A Map Sender object that will send this message and will
      *               get an answer.
      * @param applyHandlers List of handlers that have been registered
-     * 
+     *
      * @return a HandlerResponse representing the result of sending the
      *         configuration. If there are no handlers for this configuration,
      *         this call will try to decompose the configuration in smaller units
@@ -151,13 +149,12 @@ public class ApplySenderExecutor implements SequenceCommandExecutor {
         Set<ConfigPath> configPathSet = navigator.getChildPaths(path);
 
         if (configPathSet.isEmpty()) {
-            LOG.info("Action action ID " + action.getId() + " has empty path set, respond NOANSWER");
+            LOG.info("Action ID " + action.getId() + " has empty path set, respond NOANSWER");
             return HandlerResponse.NOANSWER;
         }
 
         //this analyzer will get the result answer from this part of the configuration
         HandlerResponseAnalyzer analyzer = new HandlerResponseAnalyzer();
-        //List<ConfigPath> applyHandlers = commandHandlers.getApplyHandlers();
 
         for (ConfigPath cp : configPathSet) {
             //get the sub-configuration
@@ -165,7 +162,7 @@ public class ApplySenderExecutor implements SequenceCommandExecutor {
 
             HandlerResponse response = null;
             if (applyHandlers.isEmpty() || applyHandlers.contains(cp)) {
-                LOG.info("Attempt to send apply for configuration " + c + " with action ID " + action.getId() + " and timeout " 
+                LOG.info("Attempt to send apply for configuration " + c + " with action ID " + action.getId() + " and timeout "
                         + action.getTimeout());
                 ActionMessage am = _actionMessageBuilder.buildActionMessage(action, cp);
                 Stopwatch s = Stopwatch.createStarted();
