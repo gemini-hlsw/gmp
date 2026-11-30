@@ -43,8 +43,30 @@ class KeywordConfigurationGoldenTest {
     check("invalid-line", render(new KeywordConfigurationParser().parseText(text)))
   }
 
+  @Test
+  def configLinesRoundTrip(): Unit = {
+    val files = List("gpi", "igrins2").map(i =>
+      new String(Files.readAllBytes(instanceConf(i)), UTF_8)
+    )
+    (edgeCases :: files).foreach { text =>
+      val items   = parseItems(text)
+      val printed = items.map(_.toConfigLine).mkString("\n")
+      assertTrue(items.nonEmpty)
+      assertEquals(items, parseItems(printed))
+    }
+  }
+
+  private def parseItems(text: String): List[KeywordConfigurationItem] = {
+    val result = new KeywordConfigurationParser().parseText(text)
+    assertTrue(s"Parse failed: $result", result.successful)
+    result.get.collect { case Some(i: KeywordConfigurationItem) => i }
+  }
+
+  private def instanceConf(instrument: String): Path =
+    baseDir.resolve(s"../instances/$instrument/src/main/config/gds-keywords.conf")
+
   private def checkFile(instrument: String): Unit = {
-    val conf   = baseDir.resolve(s"../instances/$instrument/src/main/config/gds-keywords.conf")
+    val conf   = instanceConf(instrument)
     val parsed = render(new KeywordConfigurationParser().parseFileRawResult(conf.toString))
     val loaded = KeywordConfigurationFile
       .loadConfiguration(conf.toString)

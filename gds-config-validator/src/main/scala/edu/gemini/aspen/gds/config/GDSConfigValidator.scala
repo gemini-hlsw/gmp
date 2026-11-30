@@ -74,11 +74,11 @@ object GDSConfigValidator {
             println("There seems to be a problem parsing the file: " + x)
             println(result)
           }
-          if (options.getOrElse(Symbol("print"), false) == true) {
+          if (result.successful && options.getOrElse(Symbol("print"), false) == true) {
             val results = result.get map {
-              case Some(x: KeywordConfigurationItem) => x.toString
+              case Some(x: KeywordConfigurationItem) => x.toConfigLine
               case Some(x: Comment) => x.comment
-              case None => "\n"
+              case None => ""
             }
             for (res <- results) {
               println(res)
