@@ -31,9 +31,10 @@
                 <artifactId>scala-maven-plugin</artifactId>
                 <version>${scala-plugin.version}</version>
                 <configuration>
-                    <!-- values obtained from the sbt-tpolecat plugin on github. May need to be adjusted with version changes. -->
+                    <!-- Scala 3 equivalents of the sbt-tpolecat warnings; any warning fails the build -->
                     <args combine.children="append">
                         <arg>-language:implicitConversions</arg>
+                        <arg>-Werror</arg>
                         <arg>-Wunused:all</arg>
                         <arg>-Wvalue-discard</arg>
                         <arg>-Wnonunit-statement</arg>

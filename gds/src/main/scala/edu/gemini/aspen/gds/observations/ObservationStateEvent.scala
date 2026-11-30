@@ -19,5 +19,5 @@ object ObservationStateEvent {
   // used by ObservationFSM to step through the observation completion.
   final case class Step(dataLabel: DataLabel) extends ObservationStateEvent
   final case class Complete(dataLabel: DataLabel) extends ObservationStateEvent
-  final case object PurgeStale extends ObservationStateEvent
+  case object PurgeStale extends ObservationStateEvent
 }
