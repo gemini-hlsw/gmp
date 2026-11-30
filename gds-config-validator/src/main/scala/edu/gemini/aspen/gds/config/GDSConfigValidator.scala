@@ -1,7 +1,6 @@
 package edu.gemini.aspen.gds.config
 
-import edu.gemini.aspen.gds.configuration.GdsConfiguration
-import edu.gemini.aspen.gds.configuration.{Comment, KeywordConfigurationParser}
+import edu.gemini.aspen.gds.configuration.{Comment, KeywordConfigurationItem, KeywordConfigurationParser}
 import scala.collection._
 
 class GDSConfigValidator extends KeywordConfigurationParser {
@@ -77,7 +76,7 @@ object GDSConfigValidator {
           }
           if (options.getOrElse(Symbol("print"), false) == true) {
             val results = result.get map {
-              case Some(x: GdsConfiguration) => x.keywords
+              case Some(x: KeywordConfigurationItem) => x.toString
               case Some(x: Comment) => x.comment
               case Some(_) => sys.error("Should not happen")
               case None => "\n"
