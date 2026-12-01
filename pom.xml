@@ -176,9 +176,9 @@
                 <version>1.6.18-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>edu.gemini.external.osgi.org.epics</groupId>
+                <groupId>org.epics</groupId>
                 <artifactId>jca</artifactId>
-                <version>2.4.6</version>
+                <version>2.4.12</version>
             </dependency>
             <dependency>
                 <groupId>edu.gemini.epics</groupId>
@@ -662,13 +662,6 @@
             <url>https://github.com/gemini-hlsw/maven-repo/releases</url>
         </snapshotRepository>
     </distributionManagement>
-
-    <repositories>
-        <repository>
-            <id>Gemini Development</id>
-            <url>https://github.com/gemini-hlsw/maven-repo/raw/master/releases</url>
-        </repository>
-    </repositories>
 
     <scm>
         <connection>scm:git:${project.scm.url}</connection>

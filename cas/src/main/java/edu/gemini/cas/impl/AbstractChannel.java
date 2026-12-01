@@ -48,7 +48,7 @@ abstract class AbstractChannel<T> implements ServerChannel<T> {
      * @param server the server to register the pv
      */
     void register(DefaultServerImpl server) {
-        server.registerProcessVaribale(pv.getName(), pv);
+        server.registerProcessVariable(pv.getName(), pv);
         registered = true;
     }
 
@@ -58,7 +58,7 @@ abstract class AbstractChannel<T> implements ServerChannel<T> {
      * @param server the server to unregister the pv from
      */
     void destroy(DefaultServerImpl server) {
-        server.unregisterProcessVaribale(getName());
+        server.unregisterProcessVariable(getName());
         pv.destroy();
         pv = null;
         registered = false;
