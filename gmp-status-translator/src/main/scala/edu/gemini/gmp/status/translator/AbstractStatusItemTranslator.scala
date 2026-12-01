@@ -115,7 +115,7 @@ abstract class AbstractStatusItemTranslator(top: Top, xmlFileName: String) exten
     }
   }
 
-  override def stopJms: Unit = {}
+  override def stopJms: Unit = getter.stopJms()
 
   def getName: String = name
 
