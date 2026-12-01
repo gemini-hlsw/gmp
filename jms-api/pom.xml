@@ -28,6 +28,10 @@
             <groupId>jakarta.jms</groupId>
             <artifactId>jakarta.jms-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>edu.gemini.aspen</groupId>
+            <artifactId>test-utils</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

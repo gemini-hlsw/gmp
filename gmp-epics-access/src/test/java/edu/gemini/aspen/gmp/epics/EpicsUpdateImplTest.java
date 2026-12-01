@@ -1,6 +1,6 @@
 package edu.gemini.aspen.gmp.epics;
 
-import com.gargoylesoftware.base.testing.EqualsTester;
+import edu.gemini.aspen.testutils.EqualsTester;
 import com.google.common.collect.ImmutableList;
 import org.junit.Test;
 

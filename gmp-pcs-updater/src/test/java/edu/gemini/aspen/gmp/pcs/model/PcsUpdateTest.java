@@ -1,6 +1,6 @@
 package edu.gemini.aspen.gmp.pcs.model;
 
-import com.gargoylesoftware.base.testing.EqualsTester;
+import edu.gemini.aspen.testutils.EqualsTester;
 import org.junit.Before;
 import org.junit.Test;
 

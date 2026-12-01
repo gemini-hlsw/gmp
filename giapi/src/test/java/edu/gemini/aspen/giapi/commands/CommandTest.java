@@ -1,6 +1,6 @@
 package edu.gemini.aspen.giapi.commands;
 
-import com.gargoylesoftware.base.testing.EqualsTester;
+import edu.gemini.aspen.testutils.EqualsTester;
 import org.junit.Test;
 
 import static edu.gemini.aspen.giapi.commands.ConfigPath.configPath;

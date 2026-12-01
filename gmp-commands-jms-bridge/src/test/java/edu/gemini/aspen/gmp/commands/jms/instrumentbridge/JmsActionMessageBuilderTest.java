@@ -1,6 +1,6 @@
 package edu.gemini.aspen.gmp.commands.jms.instrumentbridge;
 
-import com.gargoylesoftware.base.testing.EqualsTester;
+import edu.gemini.aspen.testutils.EqualsTester;
 import edu.gemini.aspen.giapi.commands.Activity;
 import edu.gemini.aspen.giapi.commands.Command;
 import edu.gemini.aspen.giapi.commands.ConfigPath;
