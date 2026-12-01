@@ -1,0 +1,40 @@
+# Worktrunk Project Configuration
+#
+# Template variables (all hooks):
+#   {{ repo }}                  - Repository name
+#   {{ branch }}                - Branch name (slashes replaced with dashes)
+#   {{ worktree_name }}         - Worktree directory name (for .git/worktrees/ paths)
+#   {{ worktree_path }}         - Absolute path to the worktree
+#   {{ repo_path }}             - Absolute path to the repository (primary worktree) root
+#   {{ primary_worktree_path }} - Primary worktree path (pre-remove dest)
+# Merge hooks also support:
+#   {{ target }}                - Target branch for the merge (e.g., "main")
+
+# ---- CREATE (pre-start): cone-mode sparse-checkout pipeline (BLOCKING, ordered) ----------
+# Cone-mode sparse checkout, so these steps MUST run in order:
+#   sparse (create info/) -> sparsefile (overwrite the spec) -> apply (reapply).
+# {{worktree_name}}, NOT {{branch}}: .git/worktrees/ dirs are named after the worktree directory.
+[[pre-start]]
+
+[[pre-start]]
+
+[[pre-start]]
+
+# Approve .envrc in blocking pre-start so the interactive direnv hook (zsh)
+# never sees an untrusted .envrc. In post-start it raced the shell and lost
+# intermittently, which also aborted the parallel `copy`/`docs`/... hooks.
+[[pre-start]]
+direnv = "direnv allow ."
+
+# ---- CREATE (post-start): local files (BACKGROUND, concurrent) ------------------------
+# `copy-ignored` is gated by .worktreeinclude (odb-keys.txt, .jvmopts, CONTEXT*.md, .claude/).
+# `docs/` + `.scratch/` are untracked-but-not-ignored, so they get a manual cp
+# (-r: dirs; `|| true` on .scratch: tolerate a missing .scratch in the primary).
+[post-start]
+copy    = "wt step copy-ignored --require-include"
+docs    = "cp -r {{repo_path}}/docs {{worktree_path}}"
+scratch = "cp -r {{repo_path}}/.scratch {{worktree_path}} 2>/dev/null || true"
+
+# ---- REMOVE (pre-remove): sync local work back to primary (BLOCKING) -------------------
+# Copies docs/ + .scratch/ + CONTEXT*.md back; renumbers ADRs by slug. Never deletes in the primary.
+[pre-remove]

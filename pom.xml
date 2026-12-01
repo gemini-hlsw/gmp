@@ -30,7 +30,6 @@
         <jettison.version>1.5.4</jettison.version>
         <fs2.version>3.16.0</fs2.version>
         <http4s.version>0.23.39</http4s.version>
-        <log4s.version>1.10.0</log4s.version>
         <jaxb.api.version>4.0.4</jaxb.api.version>
         <jaxb.runtime.version>4.0.9</jaxb.runtime.version>
         <jaxb-plugin.version>4.0.16</jaxb-plugin.version>
@@ -372,16 +371,6 @@
             </dependency>
             <dependency>
                 <groupId>org.apache.geronimo.specs</groupId>
-                <artifactId>geronimo-annotation_1.0_spec</artifactId>
-                <version>1.1.1</version>
-            </dependency>
-            <dependency>
-                <groupId>javax.servlet</groupId>
-                <artifactId>javax.servlet-api</artifactId>
-                <version>3.1.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.geronimo.specs</groupId>
                 <artifactId>geronimo-j2ee-management_1.1_spec</artifactId>
                 <version>1.0.1</version>
             </dependency>
@@ -390,13 +379,6 @@
                 <groupId>org.slf4j</groupId>
                 <artifactId>slf4j-api</artifactId>
                 <version>${slf4j.api.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.slf4j</groupId>
-                <artifactId>slf4j-log4j12</artifactId>
-                <version>${slf4j.api.version}</version>
-                <scope>test</scope>
             </dependency>
 
             <dependency>
@@ -487,27 +469,6 @@
                 <version>${jettison.version}</version>
             </dependency>
 
-            <!-- OSGI -->
-
-            <!-- OCS shared -->
-            <dependency>
-                <groupId>gemini-nocs</groupId>
-                <artifactId>shared-util</artifactId>
-                <version>1.0.5</version>
-            </dependency>
-
-            <dependency>
-                <groupId>edu.gemini.external.osgi.org.eclipse.jdt.core.compiler</groupId>
-                <artifactId>ecj</artifactId>
-                <version>3.7.1</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.eclipse.jdt.core.compiler</groupId>
-                        <artifactId>ecj</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-
             <!-- Testing dependencies -->
             <dependency>
                 <groupId>org.scalatest</groupId>
@@ -575,23 +536,6 @@
             </exclusions>
             </dependency>
 
-            <!-- XMLRPC Server dependencies -->
-            <dependency>
-                <groupId>edu.gemini.external.osgi.org.apache.xmlrpc</groupId>
-                <artifactId>xmlrpc-server</artifactId>
-                <version>3.1.3</version>
-            </dependency>
-            <dependency>
-                <groupId>edu.gemini.external.osgi.org.apache.xmlrpc</groupId>
-                <artifactId>xmlrpc-common</artifactId>
-                <version>3.1.3</version>
-            </dependency>
-            <dependency>
-                <groupId>edu.gemini.external.osgi.ws-commons-util</groupId>
-                <artifactId>ws-commons-util</artifactId>
-                <version>1.0.1</version>
-            </dependency>
-
             <dependency>
                 <groupId>org.scala-lang</groupId>
                 <artifactId>scala3-library_${scala.binary.version}</artifactId>
@@ -649,11 +593,6 @@
                 <artifactId>http4s-circe_${scala.binary.version}</artifactId>
                 <version>${http4s.version}</version>
             </dependency>
-            <dependency>
-                <groupId>org.log4s</groupId>
-                <artifactId>log4s_${scala.binary.version}</artifactId>
-                <version>${log4s.version}</version>
-            </dependency>
 
         </dependencies>
     </dependencyManagement>
@@ -682,10 +621,6 @@
         <dependency>
             <groupId>gsbase</groupId>
             <artifactId>gsbase</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.geronimo.specs</groupId>
-            <artifactId>geronimo-annotation_1.0_spec</artifactId>
         </dependency>
 
         <dependency>

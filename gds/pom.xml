@@ -73,10 +73,6 @@
             <groupId>org.http4s</groupId>
             <artifactId>http4s-circe_${scala.binary.version}</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.log4s</groupId>
-            <artifactId>log4s_${scala.binary.version}</artifactId>
-        </dependency>
 
         <!-- for the configuration file -->
         <dependency>
