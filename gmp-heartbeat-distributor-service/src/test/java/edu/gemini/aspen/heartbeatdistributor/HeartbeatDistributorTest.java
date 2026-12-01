@@ -54,6 +54,7 @@ public class HeartbeatDistributorTest {
         broker.addConnector("vm://HeartbeatTestBroker");
         broker.setUseJmx(false);
         broker.setPersistent(false);
+        broker.setBrokerName("HeartbeatTestBroker");
         broker.start();
         JmsProvider provider = new ActiveMQJmsProvider("vm://HeartbeatTestBroker");
 

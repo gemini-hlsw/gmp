@@ -38,6 +38,11 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>org.apache.activemq</groupId>
+            <artifactId>activemq-broker</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>edu.gemini.aspen.gmp</groupId>
             <artifactId>gmp-heartbeat</artifactId>
         </dependency>

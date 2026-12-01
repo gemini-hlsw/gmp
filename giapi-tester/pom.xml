@@ -33,42 +33,10 @@
                     <!--minimizeJar>true</minimizeJar-->
                     <artifactSet>
                         <excludes>
-                            <exclude>org.apache.activemq:kahadb</exclude>
                             <exclude>edu.gemini.aspen:giapi-test-support</exclude>
                         </excludes>
                     </artifactSet>
                     <filters>
-                        <filter>
-                            <artifact>org.apache.activemq:activemq-core</artifact>
-                            <excludes>
-                                <exclude>org/apache/activemq/store/**</exclude>
-                                <exclude>org/apache/activemq/kaha/**</exclude>
-                                <exclude>org/apache/activemq/jaas/**</exclude>
-                                <exclude>org/apache/activemq/jmdns/**</exclude>
-                                <exclude>org/apache/activemq/openwire/tool/**</exclude>
-                                <exclude>org/apache/activemq/openwire/v1/**</exclude>
-                                <exclude>org/apache/activemq/openwire/v2/**</exclude>
-                                <exclude>org/apache/activemq/openwire/v3/**</exclude>
-                                <exclude>org/apache/activemq/openwire/v4/**</exclude>
-                                <exclude>org/apache/activemq/openwire/v5/**</exclude>
-                                <exclude>org/apache/activemq/protobuf/**</exclude>
-                                <exclude>org/apache/activemq/proxy/**</exclude>
-                                <exclude>org/apache/activemq/security/**</exclude>
-                                <exclude>org/apache/activemq/broker/jmx/**</exclude>
-                                <exclude>org/apache/activemq/broker/region/cursor/**</exclude>
-                                <exclude>org/apache/activemq/broker/region/group/**</exclude>
-                                <exclude>org/apache/activemq/broker/scheduler/**</exclude>
-                                <exclude>org/apache/activemq/plugin/**</exclude>
-                                <exclude>org/apache/activemq/transport/discovery/**</exclude>
-                                <exclude>org/apache/activemq/transport/fanout/**</exclude>
-                                <exclude>org/apache/activemq/transport/logwriters/**</exclude>
-                                <exclude>org/apache/activemq/transport/nio/**</exclude>
-                                <exclude>org/apache/activemq/transport/peer/**</exclude>
-                                <exclude>org/apache/activemq/transport/reliable/**</exclude>
-                                <exclude>org/apache/activemq/transport/stomp/**</exclude>
-                                <exclude>org/apache/activemq/transport/udp/**</exclude>
-                            </excludes>
-                        </filter>
                         <filter>
                             <artifact>com.googlecode.guava-osgi:guava-osgi</artifact>
                             <excludes>
@@ -154,12 +122,12 @@
             <artifactId>giapi-status-setter</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.apache.geronimo.specs</groupId>
-            <artifactId>geronimo-jms_1.1_spec</artifactId>
+            <groupId>jakarta.jms</groupId>
+            <artifactId>jakarta.jms-api</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.activemq</groupId>
-            <artifactId>activemq-core</artifactId>
+            <artifactId>activemq-client</artifactId>
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>

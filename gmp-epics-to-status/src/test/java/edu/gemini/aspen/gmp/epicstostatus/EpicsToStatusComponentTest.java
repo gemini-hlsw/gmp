@@ -77,7 +77,7 @@ public class EpicsToStatusComponentTest {
 
 
         //Create EPICS reader and writer
-        JmsProvider provider = new ActiveMQJmsProvider("vm://EpicsToStatusComponentTestBroker");
+        JmsProvider provider = new ActiveMQJmsProvider("vm://EpicsToStatusComponentTestBroker?broker.persistent=false");
         EpicsService epicsServ = new EpicsService("127.0.0.1", 1.0, 0);
         epicsServ.startService();
         EpicsReader reader = new EpicsReaderImpl(epicsServ);

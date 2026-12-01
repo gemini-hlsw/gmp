@@ -24,10 +24,10 @@
 
         <!-- Component versions -->
         <clover.version>3.1.0</clover.version>
-        <org.activemq.core.version>5.6.0</org.activemq.core.version>
+        <activemq.version>5.19.12</activemq.version>
         <!-- xstream/jettison are needed by the STOMP connector for the jms-map-json transformation -->
         <xstream.version>1.4.21</xstream.version>
-        <jettison.version>1.5.4</jettison.version>
+        <jettison.version>1.5.7</jettison.version>
         <fs2.version>3.16.0</fs2.version>
         <http4s.version>0.23.39</http4s.version>
         <jaxb.api.version>4.0.4</jaxb.api.version>
@@ -364,15 +364,11 @@
             </dependency>
 
             <!-- JMS -->
+            <!-- JMS 2.0 API, still in the javax.jms package -->
             <dependency>
-                <groupId>org.apache.geronimo.specs</groupId>
-                <artifactId>geronimo-jms_1.1_spec</artifactId>
-                <version>1.1.1</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.geronimo.specs</groupId>
-                <artifactId>geronimo-j2ee-management_1.1_spec</artifactId>
-                <version>1.0.1</version>
+                <groupId>jakarta.jms</groupId>
+                <artifactId>jakarta.jms-api</artifactId>
+                <version>2.0.3</version>
             </dependency>
 
             <dependency>
@@ -396,58 +392,26 @@
             <!-- ActiveMQ -->
             <dependency>
                 <groupId>org.apache.activemq</groupId>
-                <artifactId>activemq-core</artifactId>
-                <version>${org.activemq.core.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <artifactId>commons-logging</artifactId>
-                        <groupId>commons-logging</groupId>
-                    </exclusion>
-                    <exclusion>
-                        <artifactId>commons-net</artifactId>
-                        <groupId>commons-net</groupId>
-                    </exclusion>
-                    <exclusion>
-                        <artifactId>org.slf4j</artifactId>
-                        <groupId>slf4j-api</groupId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.springframework</groupId>
-                        <artifactId>spring-context</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.apache.activemq.protobuf</groupId>
-                        <artifactId>activemq-protobuf</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.osgi</groupId>
-                        <artifactId>org.osgi.core</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.jasypt</groupId>
-                        <artifactId>jasypt</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.apache.activemq</groupId>
-                        <artifactId>activeio-core</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.fusesource.fuse-extra</groupId>
-                        <artifactId>fusemq-leveldb</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.fusesource.mqtt-client</groupId>
-                        <artifactId>mqtt-client</artifactId>
-                    </exclusion>
-                </exclusions>
+                <artifactId>activemq-client</artifactId>
+                <version>${activemq.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.activemq</groupId>
-                <artifactId>kahadb</artifactId>
-                <version>${org.activemq.core.version}</version>
+                <artifactId>activemq-broker</artifactId>
+                <version>${activemq.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.activemq</groupId>
+                <artifactId>activemq-stomp</artifactId>
+                <version>${activemq.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.activemq</groupId>
+                <artifactId>activemq-kahadb-store</artifactId>
+                <version>${activemq.version}</version>
                 <scope>runtime</scope>
             </dependency>
-            <!-- xstream and jettison are optional dependencies of activemq-core, used by the STOMP connector
+            <!-- xstream and jettison are optional dependencies of activemq-stomp, used by the STOMP connector
                  when a client sends the "transformation: jms-map-json" header to exchange GMP MapMessages
                  as JSON. giapi-python (StompCmdReceiver) relies on it to receive sequence commands and
                  to send the handler responses, so they must be deployed with the broker. -->
@@ -455,13 +419,6 @@
                 <groupId>com.thoughtworks.xstream</groupId>
                 <artifactId>xstream</artifactId>
                 <version>${xstream.version}</version>
-                <exclusions>
-                    <!-- The JSON transformation uses the jettison driver, the XML pull parser is not needed -->
-                    <exclusion>
-                        <groupId>io.github.x-stream</groupId>
-                        <artifactId>mxparser</artifactId>
-                    </exclusion>
-                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.codehaus.jettison</groupId>

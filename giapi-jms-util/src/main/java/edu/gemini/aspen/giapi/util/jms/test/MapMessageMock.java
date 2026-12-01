@@ -33,6 +33,7 @@ public class MapMessageMock implements MapMessage {
     private String jmsType;
     private long jmsExpiration;
     private int priority;
+    private long deliveryTime;
 
     @Override
     public boolean getBoolean(String s) throws JMSException {
@@ -381,5 +382,26 @@ public class MapMessageMock implements MapMessage {
     @Override
     public void clearBody() throws JMSException {
         body.clear();
+    }
+
+    @Override
+    public long getJMSDeliveryTime() throws JMSException {
+        return deliveryTime;
+    }
+
+    @Override
+    public void setJMSDeliveryTime(long deliveryTime) throws JMSException {
+        this.deliveryTime = deliveryTime;
+    }
+
+    @Override
+    public <T> T getBody(Class<T> c) throws JMSException {
+        return c.cast(body);
+    }
+
+    @Override
+    @SuppressWarnings("rawtypes")
+    public boolean isBodyAssignableTo(Class c) throws JMSException {
+        return c.isAssignableFrom(Map.class);
     }
 }
