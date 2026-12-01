@@ -43,8 +43,8 @@
         <junit.version>4.13.2</junit.version>
         <scala.xml.version>2.5.0</scala.xml.version>
         <scala.parser-combinators.version>2.5.0</scala.parser-combinators.version>
-        <slf4j.api.version>1.7.30</slf4j.api.version>
-        <logback.version>1.2.13</logback.version>
+        <slf4j.api.version>2.0.20</slf4j.api.version>
+        <logback.version>1.6.8</logback.version>
         <maven-release-plugin.version>3.0.0-M1</maven-release-plugin.version>
 
         <gmp.version>${project.version}</gmp.version>
