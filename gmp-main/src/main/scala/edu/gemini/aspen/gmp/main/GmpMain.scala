@@ -457,7 +457,10 @@ final class GmpApp(servicesDir: java.nio.file.Path) {
           }
           p.startConnection()
           jmsArtifacts.foreach(p.bindJmsArtifact)
-          onStop("JmsProvider")(jmsArtifacts.foreach(p.unbindJmsArtifact))
+          onStop("JmsProvider") {
+            jmsArtifacts.foreach(p.unbindJmsArtifact)
+            p.stopConnection()
+          }
           Some(p)
         case None      => missing("ActiveMQJmsProvider", c); None
       }

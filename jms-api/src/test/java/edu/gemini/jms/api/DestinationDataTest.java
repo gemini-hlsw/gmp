@@ -1,6 +1,6 @@
 package edu.gemini.jms.api;
 
-import com.gargoylesoftware.base.testing.EqualsTester;
+import edu.gemini.aspen.testutils.EqualsTester;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

@@ -26,7 +26,7 @@ public class ActiveMQBrokerBuilderTest {
     private final ObjectName amqObjectNamePattern;
 
     public ActiveMQBrokerBuilderTest() throws MalformedObjectNameException {
-        amqObjectNamePattern = new ObjectName("org.apache.activemq:BrokerName=*,Type=Broker");
+        amqObjectNamePattern = new ObjectName("org.apache.activemq:type=Broker,brokerName=*");
     }
 
     @Test(expected = IllegalArgumentException.class)

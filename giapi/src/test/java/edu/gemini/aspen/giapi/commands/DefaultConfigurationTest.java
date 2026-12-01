@@ -1,6 +1,6 @@
 package edu.gemini.aspen.giapi.commands;
 
-import com.gargoylesoftware.base.testing.EqualsTester;
+import edu.gemini.aspen.testutils.EqualsTester;
 import com.google.common.collect.ImmutableSortedMap;
 import org.junit.Test;
 

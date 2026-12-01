@@ -26,6 +26,8 @@ public class ActiveMQBroker implements Broker {
         _broker.setBrokerName(builder.brokerName);
         _broker.setDeleteAllMessagesOnStartup(builder.deleteMsgOnStartup);
         _broker.setAdvisorySupport(builder.useAdvisoryMessages);
+        // GmpApp stops the broker after its JMS clients; ActiveMQ's own hook would race it and stall shutdown
+        _broker.setUseShutdownHook(false);
 
         // Define some limits for resource usage
         _broker.getSystemUsage().getMemoryUsage().setLimit((int)(Runtime.getRuntime().totalMemory() * Math.min(0.9, builder.memoryPercentage)));
@@ -94,7 +96,7 @@ public class ActiveMQBroker implements Broker {
         private String url = ConfigDefaults.BROKER_URL;
         private boolean deleteMsgOnStartup = ConfigDefaults.BROKER_DELETE_MESSAGES_ON_STARTUP;
         private boolean useAdvisoryMessages = ConfigDefaults.BROKER_USE_ADVISORY_MESSAGES;
-        private int jmxRmiServerPort = ConfigDefaults.BROKER_JMX_RMI_PORT;  
+        private int jmxRmiServerPort = ConfigDefaults.BROKER_JMX_RMI_PORT;
         private int jmxConnectorPort = ConfigDefaults.BROKER_JMX_CONNECTOR_PORT;
         private double memoryPercentage = ConfigDefaults.BROKER_MEMORY_PERCENTAGE;
         private int maxStorageMB = ConfigDefaults.BROKER_MAX_STORAGE_MB;

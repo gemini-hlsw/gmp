@@ -40,6 +40,10 @@
             <artifactId>giapi-test-support</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>edu.gemini.aspen</groupId>
+            <artifactId>test-utils</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

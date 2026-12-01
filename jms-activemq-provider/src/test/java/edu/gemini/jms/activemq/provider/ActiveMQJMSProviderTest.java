@@ -15,7 +15,7 @@ import static org.junit.Assert.*;
 public class ActiveMQJMSProviderTest {
     @Test
     public void testConstruction() {
-        String brokerUrl = "vm:testBroker?broker.persistent=false";
+        String brokerUrl = "vm://testBroker?broker.persistent=false";
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
         provider.startConnection();
 
@@ -25,7 +25,7 @@ public class ActiveMQJMSProviderTest {
     @Test
     public void testConstructionWithPropertySubstitution() {
         String brokerUrl = "${address}?broker.persistent=false";
-        System.setProperty("address", "vm:testBroker");
+        System.setProperty("address", "vm://testBroker");
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
         provider.startConnection();
 
@@ -34,7 +34,7 @@ public class ActiveMQJMSProviderTest {
 
     @Test
     public void addStatusListener() throws InterruptedException, JMSException {
-        String brokerUrl = "failover:(vm:testBroker?broker.persistent=false)";
+        String brokerUrl = "failover:(vm://testBroker?broker.persistent=false)";
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
 
         final AtomicBoolean resumed = new AtomicBoolean(false);
@@ -63,7 +63,7 @@ public class ActiveMQJMSProviderTest {
 
     @Test
     public void startJmsArtifact() throws InterruptedException, JMSException {
-        String brokerUrl = "failover:(vm:testBroker?broker.persistent=false)";
+        String brokerUrl = "failover:(vm://testBroker?broker.persistent=false)";
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
 
         final AtomicBoolean started = new AtomicBoolean(false);
@@ -91,7 +91,7 @@ public class ActiveMQJMSProviderTest {
 
     @Test
     public void addJmsArtifactAfterStart() throws InterruptedException, JMSException {
-        String brokerUrl = "failover:(vm:testBroker?broker.persistent=false)";
+        String brokerUrl = "failover:(vm://testBroker?broker.persistent=false)";
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
 
         final AtomicBoolean started = new AtomicBoolean(false);
@@ -118,7 +118,7 @@ public class ActiveMQJMSProviderTest {
 
     @Test
     public void addJmsArtifactAfterStartWithException() throws InterruptedException {
-        String brokerUrl = "failover:(vm:testBroker?broker.persistent=false)";
+        String brokerUrl = "failover:(vm://testBroker?broker.persistent=false)";
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
 
         final AtomicBoolean called = new AtomicBoolean(false);

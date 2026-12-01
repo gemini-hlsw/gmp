@@ -24,6 +24,10 @@
     <packaging>jar</packaging>
 
     <dependencies>
+        <dependency>
+            <groupId>edu.gemini.aspen</groupId>
+            <artifactId>test-utils</artifactId>
+        </dependency>
     </dependencies>
 
 </project>
