@@ -521,16 +521,6 @@
             </dependency>
 
             <dependency>
-                <groupId>edu.gemini.external.osgi.com.jcraft</groupId>
-                <artifactId>jsch</artifactId>
-                <version>0.1.51</version>
-            </dependency>
-            <dependency>
-                <groupId>edu.gemini.external.osgi.com.jcraft</groupId>
-                <artifactId>jzlib</artifactId>
-                <version>1.0.7</version>
-            </dependency>
-            <dependency>
                 <groupId>co.fs2</groupId>
                 <artifactId>fs2-io_${scala.binary.version}</artifactId>
                 <version>${fs2.version}</version>
