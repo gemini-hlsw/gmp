@@ -17,6 +17,7 @@
           imports = [ typelevel-nix.typelevelShell ];
           packages = [
             (pkgs.maven.override { jdk_headless = pkgs.jdk25_headless; })
+            pkgs.mvnd
           ];
           typelevelShell = { jdk.package = pkgs.jdk25; };
         };

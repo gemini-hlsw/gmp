@@ -20,7 +20,7 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Build rpm
-        run: mvn -DskipTests -Pproduction clean install
+        run: mvn -Dmaven.build.cache.enabled=false -DskipTests -Pproduction clean install
       - name: Create Release
         id: create_release
         uses: actions/create-release@v1
@@ -60,7 +60,7 @@ jobs:
           asset_content_type: application/gzip
       - name: Build igrins2 rpm
         id: build-igrins2-distribution
-        run: mvn -DskipTests -Pproduction,igrins2 clean install
+        run: mvn -Dmaven.build.cache.enabled=false -DskipTests -Pproduction,igrins2 -pl distribution clean install
       - name: Rename igrins2 rpm
         run: |
           cp distribution/target/rpm/gmp-server/RPMS/noarch/*.rpm gmp-server-igrins2-${{ github.ref_name }}.rpm

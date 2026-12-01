@@ -18,7 +18,9 @@ Stage 2 of the OSGi removal is complete: the app boots through the `gmp-main` co
 
 Maven multi-module project. Requires **Java 25** and **Maven 3.9+**.
 
-With Nix, `direnv allow` sets up the correct JDK 25 and Maven automatically via `flake.nix`.
+With Nix, `direnv allow` sets up the correct JDK 25, Maven and `mvnd` (Maven daemon) automatically via `flake.nix`.
+
+`.mvn/` enables parallel builds (`-T1C`) and the Maven Build Cache Extension, which restores unchanged modules from `~/.m2/build-cache`. Its config tracks `*.scala` sources and test-skip flags; keep both when editing it, or stale builds get restored. Bypass with `-Dmaven.build.cache.enabled=false` (the release workflow does).
 
 ```bash
 # Full build with tests
