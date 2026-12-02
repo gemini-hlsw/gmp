@@ -58,14 +58,8 @@ public class ActiveMQBrokerComponent implements Serializable {
         } else {
             LOG.info("Starting ActiveMQBroker broker with URL:" + url + " and STOMP URL:" + stompUrl);
         }
-        // Start in a separate thread, otherwise there is a risk of a race condition
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                _broker.start();
-            }
-        }).start();
-
+        // Blocks until started: vm:// clients connecting to a broker mid-start can hang forever
+        _broker.start();
     }
 
     public synchronized void stopBroker() {
