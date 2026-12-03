@@ -15,10 +15,10 @@ public class SimplePropertyHolder implements PropertyHolder {
     private Map<String, String> _properties = new HashMap<String, String>();
 
     public SimplePropertyHolder(Dictionary<String, ?> dictionary) {
-        Dictionary<String, ?> dict = dictionary;
-        Enumeration<String> elems = dict.keys();
-        for (String property = elems.nextElement(); elems.hasMoreElements(); property = elems.nextElement()) {
-            _properties.put(property, dict.get(property).toString());
+        Enumeration<String> elems = dictionary.keys();
+        while (elems.hasMoreElements()) {
+            String property = elems.nextElement();
+            _properties.put(property, dictionary.get(property).toString());
         }
     }
 
