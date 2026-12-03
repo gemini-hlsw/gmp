@@ -3,6 +3,7 @@ package edu.gemini.aspen.gds.observations
 import cats.effect.{ Async, Clock, Ref }
 import cats.effect.std.MapRef
 import cats.effect.std.QueueSink
+import cats.effect.syntax.all._
 import cats.syntax.all._
 import edu.gemini.aspen.gds.configuration.ObservationConfig
 import edu.gemini.aspen.gds.keywords.{ CollectedKeyword, KeywordManager }
@@ -25,8 +26,15 @@ object ObservationManager {
     obsStateQ:      QueueSink[F, ObservationStateEvent],
     fitsQ:          QueueSink[F, (DataLabel, List[CollectedKeyword])]
   )(implicit F: Async[F]): F[ObservationManager[F]] =
-    Ref.of(Map[DataLabel, ObservationItem[F]]()).map { refOfMap =>
+    (Ref.of(Map[DataLabel, ObservationItem[F]]()),
+     Ref.of(Map[DataLabel, FiniteDuration]())
+    ).mapN { (refOfMap, finished) =>
       val mapref = MapRef.fromSingleImmutableMapRef(refOfMap)
+
+      def markFinished(dataLabel: DataLabel): F[Unit] =
+        Clock[F].realTime.flatMap(now =>
+          finished.update(_.updated(dataLabel, now + config.lifespan))
+        )
 
       def addDataLabel(dataLabel: DataLabel): F[ObservationItem[F]] =
         for {
@@ -57,6 +65,7 @@ object ObservationManager {
             case Start(dataLabel) =>
               for {
                 _ <- logger.infoF(s"Starting observation $dataLabel")
+                _ <- finished.update(_ - dataLabel)
                 i <- addDataLabel(dataLabel)
                 _ <- i.fsm.startObservation
               } yield ()
@@ -70,7 +79,7 @@ object ObservationManager {
             case Delete(dataLabel) =>
               logger.infoF(s"Removing observation $dataLabel") >> keywordManager.delete(
                 dataLabel
-              ) >> mapref.unsetKey(dataLabel)
+              ) >> mapref.unsetKey(dataLabel) >> markFinished(dataLabel)
 
             case e @ AddObservationEvent(dataLabel, obsEvent) =>
               logEvent(e) *> withObsItem(dataLabel, e)(_.fsm.addObservationEvent(obsEvent))
@@ -86,14 +95,21 @@ object ObservationManager {
             case e @ Step(dataLabel) => withObsItem(dataLabel, e)(_.fsm.step)
 
             case e @ Complete(dataLabel) =>
+              // Waiting for keywords can take seconds, so it runs off the queue to keep
+              // other observations moving.
               withObsItem(dataLabel, e) { _ =>
-                for {
+                (for {
                   kws <- keywordManager.get(dataLabel)
                   _   <-
                     logger.infoF(s"Got these keywords for $dataLabel:\n\t${kws.mkString("\n\t")}")
                   _   <- fitsQ.offer((dataLabel, kws))
-                  _   <- obsStateQ.offer(Delete(dataLabel))
-                } yield ()
+                } yield ())
+                  .handleErrorWith(e =>
+                    logger.severeF(s"Failed to complete observation $dataLabel: ${e.getMessage}", e)
+                  )
+                  .guarantee(obsStateQ.offer(Delete(dataLabel)))
+                  .start
+                  .void
               }
 
             case PurgeStale =>
@@ -102,21 +118,25 @@ object ObservationManager {
                 keys <- refOfMap.get.map(_.keys.toList)
                 now  <- Clock[F].realTime
                 _    <- keys.traverse(purgeIfNeeded(_, now))
+                _    <- finished.update(_.filter { case (_, expiration) => expiration >= now })
               } yield ()
           }
 
         def withObsItem(dataLabel: DataLabel, event: ObservationStateEvent)(
           action: ObservationItem[F] => F[Unit]
         ): F[Unit] =
-          mapref(dataLabel).get.flatMap {
-            case None =>
+          (mapref(dataLabel).get, finished.get.map(_.contains(dataLabel))).tupled.flatMap {
+            case (None, true) =>
+              logger.warningF(s"Ignoring late event for finished observation: $event")
+
+            case (None, false) =>
               for {
                 _    <- logger.warningF(s"Observation not found for event: $event")
                 item <- addDataLabel(dataLabel)
                 _    <- action(item)
               } yield ()
 
-            case Some(item) =>
+            case (Some(item), _) =>
               logger.infoF(s"with obs item $event") *> action(item)
           }
 

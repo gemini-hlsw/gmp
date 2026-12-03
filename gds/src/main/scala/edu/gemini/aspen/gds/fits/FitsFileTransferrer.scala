@@ -203,7 +203,7 @@ object FitsFileTransferrer {
         Files[F].createTempFile(output.parent, "gds", "_fits", None)
       _    <- logger.infoF(s"Start with a tmp file at $tmp")
       ref  <- Ref.of(0L)
-      _    <- stream(
+      _    <- (stream(
                 Files[F].readAll(input, chunkSize = RecordLength, flags = Flags.Read),
                 requiredHeaders,
                 additionalHeaders
@@ -212,9 +212,10 @@ object FitsFileTransferrer {
                 .unchunks
                 .through(Files[F].writeAll(tmp))
                 .compile
-                .drain
-      _    <- logger.infoF(s"Move $tmp to $output")
-      _    <- Files[F].move(tmp, output, CopyFlags(CopyFlag.AtomicMove))
+                .drain >>
+                logger.infoF(s"Move $tmp to $output") >>
+                Files[F].move(tmp, output, CopyFlags(CopyFlag.AtomicMove)))
+                .onError { case _ => Files[F].deleteIfExists(tmp).void }
       size <- ref.get
     } yield size
 }

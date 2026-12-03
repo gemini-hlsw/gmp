@@ -82,9 +82,9 @@ The `ObservationStateEvent` cases are defined in `observations/ObservationStateE
 | `Abort(label)` | seqexec `abort-observation` | Queues `Delete`. No file is written. |
 | `CollectKeywords(label, ev)` | the state machine | Runs the keyword collectors for that event. |
 | `Step(label)` | the state machine | Checks whether all required events have arrived. |
-| `Complete(label)` | the state machine | Gathers the collected keywords, queues the FITS write, and queues `Delete`. |
-| `Delete(label)` | `Abort`, `Complete`, `PurgeStale` | Removes the observation and its keywords. |
-| `PurgeStale` | `obsPurge` timer | Queues `Delete` for each observation older than `observation.lifespan`. |
+| `Complete(label)` | the state machine | Starts a background task that gathers the collected keywords, queues the FITS write, and queues `Delete`. |
+| `Delete(label)` | `Abort`, `Complete`, `PurgeStale` | Removes the observation and its keywords, and marks the label finished. |
+| `PurgeStale` | `obsPurge` timer | Queues `Delete` for each observation older than `observation.lifespan`, and forgets finished labels of the same age. |
 
 ## The two inputs
 
@@ -117,7 +117,7 @@ Two more events are internal to GDS. `EXT_START_OBS` is added when seqexec opens
 
 Each keyword is `{"keyword": "...", "value_type": "INT|DOUBLE|STRING|BOOLEAN", "value": "..."}`. The server replies `Success` as soon as the events are queued, before GDS processes them.
 
-Seqexec is optional. When no `open-observation` arrives, the first JMS event for a label creates the observation. The log shows `Observation not found for event` followed by the event being added. This was observed on a running GMP.
+Seqexec is optional. When no `open-observation` arrives, the first JMS event for a label creates the observation. The log shows `Observation not found for event` followed by the event being added. This was observed on a running GMP. A label that already finished is not created again. Its late events are dropped with `Ignoring late event for finished observation`, until a new `Start` for that label or until `observation.lifespan` passes.
 
 ## The life of an observation
 
@@ -170,7 +170,7 @@ The usual case is `OBS_END_DSET_WRITE` from the instrument followed shortly by `
 
 ### Completing
 
-`Complete(label)` asks `KeywordManager.get(label)` for the collected keywords. If some collectors are still running, `get` sleeps `keyword.collection.sleep` and asks again, up to `keyword.collection.retries` times, then returns what it has. GDS then puts `(label, keywords)` on `fitsQ` and queues `Delete(label)`.
+`Complete(label)` asks `KeywordManager.get(label)` for the collected keywords. If some collectors are still running, `get` sleeps `keyword.collection.sleep` and asks again, up to `keyword.collection.retries` times, then returns what it has. GDS then puts `(label, keywords)` on `fitsQ` and queues `Delete(label)`. This runs in a background task, so the wait does not hold up events for other observations. `Delete` is queued even if the task fails.
 
 ### Ending without a file
 
@@ -222,7 +222,7 @@ One exception: a `CONSTANT` row whose value is bad is omitted even when the row 
 5. If configured, GDS runs `chmod` (`fits.setPermissions`) and `chown` (`fits.setOwner`), with `sudo` when `useSudo` is set. Each command is stopped after about 2.5 seconds, so a `sudo` that asks for a password fails instead of hanging.
 6. If `fits.deleteOriginal` is `true`, GDS deletes the source file.
 
-Problems in the file do not stop the copy. A missing `INSTRUMENT` keyword is logged as an error, and the file is still written with the new cards. A file with no initial header, a short record, or a header longer than 2000 cards is logged, and the rest of the file is copied unchanged. If the transfer itself fails, for example because the source file does not exist, GDS logs `Error transferring fits file` and writes no destination file. The temporary file stays behind, as described in the gotchas.
+Problems in the file do not stop the copy. A missing `INSTRUMENT` keyword is logged as an error, and the file is still written with the new cards. A file with no initial header, a short record, or a header longer than 2000 cards is logged, and the rest of the file is copied unchanged. If the transfer itself fails, for example because the source file does not exist, GDS logs `Error transferring fits file` and writes no destination file. The temporary file is deleted.
 
 ## Configuration
 
@@ -245,12 +245,9 @@ GDS reads `edu.gemini.aspen.gds.GdsConfiguration-default.cfg` and GMP's property
 
 ## Gotchas
 
-- **A late event creates a new observation.** After `Complete`, the observation is deleted. Any later event for the same label, such as an `EXT_END_OBS` that arrives after the wait ran out, creates a fresh observation in `Running`. That observation never writes a file and stays until `PurgeStale` removes it, 12 hours later by default. This was observed on a running GMP.
-- **Completion can stall every observation.** `KeywordManager.get` sleeps inside the `Complete` handler, and `obsProcess` handles one event at a time. While one observation waits for slow collectors, events for every other observation wait in the queue, for up to `keyword.collection.retries` times `keyword.collection.sleep`. This is read from the code. It was not measured.
 - **`Start` replaces an existing observation.** A second `open-observation` for a label in progress logs a severe message and starts over with no events and no keywords.
 - **A keyword is only collected if its event arrives.** If an observation completes without `OBS_END_ACQ`, every row for `OBS_END_ACQ` falls back to its default, or is omitted if mandatory.
 - **The source name never gets `.fits`.** With `APPEND_FITS_EXTENSION=true` and the label `S20261203S0001`, GDS reads `S20261203S0001` and writes `S20261203S0001.fits`.
-- **A failed transfer leaves a temporary file.** When the source file is missing, an empty `gds<digits>_fits` file is left in `DHS_PERMANENT_SCIENCE_DATA_PATH`. Nothing removes it. This was observed on a running GMP.
 - **Rerunning a label does not overwrite.** A second file for the same label is written as `<label>-1.fits`.
 
 To see these behaviors on a running GMP, use the `verify-gmp` skill (`.claude/skills/verify-gmp/features/gds-fits.md`).
