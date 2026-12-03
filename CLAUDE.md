@@ -91,13 +91,13 @@ All components are constructed in dependency order by the hand-written compositi
 
 ### GDS Data Flow
 
-All steps live inside the single `gds` module:
+All steps live inside the single `gds` module. See `docs/gds.md` for the full flow and observation states.
 
-1. OCS sends an observation event (e.g. `OBS_START_ACQ`) over JMS
+1. The instrument sends an observation event (e.g. `OBS_START_ACQ`) through giapi-glue over JMS
 2. The observation event handler receives it and triggers the GDS pipeline
 3. The observation manager collects values for the event through the fixed list of `KeywordCollector`s
-4. Each actor fetches its value (EPICS, status item, constant, etc.) and returns a `CollectedValue`
-5. The FITS updater writes collected values into the FITS file
+4. Each collector fetches its value (EPICS, status item, constant, etc.) and returns a `CollectedKeyword`
+5. `FitsFileProcessor` writes collected values into the FITS file
 6. Post-processing policies (ownership, permissions) are applied
 
 ### JMS Topics
