@@ -15,7 +15,7 @@ import scala.concurrent.duration._
 
 class ObservationManagerTest {
   private val observationConfig =
-    ObservationConfig(1.hour, 12.hours, RetryConfig(0, 10.millis))
+    ObservationConfig(1.hour, 12.hours, RetryConfig(0, 10.millis), ObservationConfig.DefaultRequiredEvents)
 
   private type FitsRequest = (DataLabel, List[CollectedKeyword])
 

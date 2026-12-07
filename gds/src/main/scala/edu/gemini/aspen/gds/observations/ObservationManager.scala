@@ -40,8 +40,7 @@ object ObservationManager {
         for {
           _   <- logIfExists(dataLabel)
           now <- Clock[F].realTime
-          fsm <-
-            ObservationFSM(config.eventRetries, dataLabel, obsStateQ)
+          fsm <- ObservationFSM(config.eventRetries, config.requiredEvents, dataLabel, obsStateQ)
           item = ObservationItem(fsm, now + config.lifespan)
           _   <- mapref.setKeyValue(dataLabel, item)
           _   <- keywordManager.initialize(dataLabel)

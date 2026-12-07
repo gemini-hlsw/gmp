@@ -55,7 +55,8 @@ object ObservationHarness {
   val EventSleep: FiniteDuration  = 5.seconds
   val EventRetries: RetryConfig   = RetryConfig(3, EventSleep)
   val RetryWindow: FiniteDuration = EventSleep * EventRetries.retries.toLong
-  val Config: ObservationConfig   = ObservationConfig(1.hour, 12.hours, EventRetries)
+  val Config: ObservationConfig   =
+    ObservationConfig(1.hour, 12.hours, EventRetries, ObservationConfig.DefaultRequiredEvents)
   val KeywordRetries: RetryConfig = RetryConfig(3, 5.seconds)
 
   def run[A](config: ObservationConfig = Config)(script: ObservationHarness => IO[A]): A =
