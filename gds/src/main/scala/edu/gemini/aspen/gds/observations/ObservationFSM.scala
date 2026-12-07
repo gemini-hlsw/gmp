@@ -20,14 +20,13 @@ object ObservationFSM {
   private val logger = Logger.getLogger(this.getClass.getName)
 
   def apply[F[_]](
-    retryConfig: RetryConfig,
-    dataLabel:   DataLabel,
-    obsStateQ:   QueueSink[F, ObservationStateEvent]
+    retryConfig:    RetryConfig,
+    requiredEvents: Set[ObservationEvent],
+    dataLabel:      DataLabel,
+    obsStateQ:      QueueSink[F, ObservationStateEvent]
   )(implicit F: Async[F]): F[ObservationFSM[F]] =
     Ref.of[F, State](Running(Set.empty)).map { state =>
       new ObservationFSM[F] {
-        val allEvents: Set[ObservationEvent] = ObservationEvent.values.toSet
-
         def addObservationEvent(obsEvent: ObservationEvent): F[Unit] = state.modify {
           case st @ Running(events) =>
             if (events.contains(obsEvent))
@@ -78,10 +77,7 @@ object ObservationFSM {
 
         def waitForEvents: F[Unit] = state.modify {
           case WaitingForEvents(events, remaining) =>
-            // TODO make this configurable
-            val allNeededEvents =
-              allEvents - ObservationEvent.EXT_START_OBS - ObservationEvent.OBS_START_READOUT - ObservationEvent.OBS_END_READOUT
-            val required        = allNeededEvents.diff(events)
+            val required = requiredEvents.diff(events)
             if (required.isEmpty)
               Completed -> (logger.infoF(
                 s"All events have arrived for observation $dataLabel"

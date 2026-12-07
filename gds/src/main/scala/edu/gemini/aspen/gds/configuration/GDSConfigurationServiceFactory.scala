@@ -5,6 +5,7 @@ import cats.data.Validated.{ Invalid, Valid }
 import cats.syntax.all._
 import com.comcast.ip4s.Host
 import com.comcast.ip4s.Port
+import edu.gemini.aspen.giapi.data.ObservationEvent
 import edu.gemini.aspen.gmp.services.PropertyHolder
 import fs2.io.file.{ Path => Fs2Path }
 import java.nio.file._
@@ -35,6 +36,7 @@ class GDSConfigurationServiceFactory(
     val lifespan       = asDuration(props, "observation.lifespan")
     val eventRetries   = asPosInt(props, "observation.event.retries")
     val eventSleep     = asDuration(props, "observation.event.sleep")
+    val requiredEvents = GDSConfigurationServiceFactory.requiredEvents(props)
     val keywordRetries = asPosInt(props, "keyword.collection.retries")
     val keywordSleep   = asDuration(props, "keyword.collection.sleep")
     val seqexecPort    = asPort(props, "seqexec.server.port")
@@ -46,6 +48,7 @@ class GDSConfigurationServiceFactory(
                            lifespan,
                            eventRetries,
                            eventSleep,
+                           requiredEvents,
                            keywordRetries,
                            keywordSleep,
                            seqexecPort,
@@ -56,9 +59,9 @@ class GDSConfigurationServiceFactory(
                            fitsSetOwner(props),
                            fitsSetPermissions(props),
                            fitsDelOrig
-    ).mapN { case (kc, cr, lf, er, es, kr, ks, sp, sh, fsd, fdd, fas, fso, fsp, fdo) =>
+    ).mapN { case (kc, cr, lf, er, es, re, kr, ks, sp, sh, fsd, fdd, fas, fso, fsp, fdo) =>
       GdsConfiguration(kc,
-                       ObservationConfig(cr, lf, RetryConfig(er, es)),
+                       ObservationConfig(cr, lf, RetryConfig(er, es), re),
                        RetryConfig(kr, ks),
                        sp,
                        sh,
@@ -175,4 +178,24 @@ class GDSConfigurationServiceFactory(
       }
     logger.severe(message)
   }
+}
+
+object GDSConfigurationServiceFactory {
+  val RequiredEventsKey = "observation.requiredEvents"
+
+  def requiredEvents(props: Map[String, _]): ValidatedNec[String, Set[ObservationEvent]] =
+    props.get(RequiredEventsKey) match {
+      case None        => ObservationConfig.DefaultRequiredEvents.validNec
+      case Some(value) =>
+        value.toString
+          .split(",")
+          .toList
+          .map(_.trim)
+          .traverse(name =>
+            ObservationEvent.values
+              .find(_.name == name)
+              .toValidNec(s"Unknown observation event `$name` for `$RequiredEventsKey`")
+          )
+          .map(_.toSet)
+    }
 }
