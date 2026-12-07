@@ -9,6 +9,7 @@ import cats.syntax.all._
 import edu.gemini.aspen.gds.{ Main => GdsMain }
 import edu.gemini.aspen.gds.configuration.GDSConfigurationServiceFactory
 import edu.gemini.aspen.gds.configuration.GdsConfiguration
+import edu.gemini.aspen.gds.model.FileId
 import edu.gemini.aspen.gds.observations.ObservationStateEvent
 import edu.gemini.aspen.giapi.data.DataLabel
 import edu.gemini.aspen.giapi.data.ObservationEvent
@@ -61,7 +62,9 @@ object GdsBootstrap {
           handler    = new ObservationEventHandler {
                          def onObservationEvent(event: ObservationEvent, label: DataLabel): Unit =
                            obsStateQ
-                             .offer(ObservationStateEvent.AddObservationEvent(label, event))
+                             .offer(
+                               ObservationStateEvent.AddObservationEvent(FileId(label, label.getName), event)
+                             )
                              .unsafeRunSync()
                        }
         } yield new GdsRuntime(handler, fiber)

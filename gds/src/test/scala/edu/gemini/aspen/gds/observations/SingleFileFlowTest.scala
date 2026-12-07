@@ -2,7 +2,7 @@ package edu.gemini.aspen.gds.observations
 
 import edu.gemini.aspen.gds.fits.{ FitsKeyword, FitsValue }
 import edu.gemini.aspen.gds.keywords.CollectedKeyword
-import edu.gemini.aspen.gds.model.KeywordSource
+import edu.gemini.aspen.gds.model.{ FileId, KeywordSource }
 import edu.gemini.aspen.gds.observations.ObservationHarness.{ EventSleep, RetryWindow }
 import edu.gemini.aspen.gds.observations.ObservationStateEvent._
 import edu.gemini.aspen.giapi.data.{ DataLabel, ObservationEvent }
@@ -14,6 +14,7 @@ import scala.concurrent.duration._
 /** Pins the single-file behavior of ObservationManager: what reaches fitsQ, and when. */
 class SingleFileFlowTest {
   private val label    = new DataLabel("S20250603S0001")
+  private val file     = FileId(label, label.getName)
   private val observer =
     CollectedKeyword.Value(FitsKeyword.unsafeFromString("OBSERVER"),
                            KeywordSource.SeqExec,
@@ -24,7 +25,7 @@ class SingleFileFlowTest {
   private val open: List[ObservationStateEvent] = List(Start(label), AddKeyword(label, observer))
 
   private def obs(events: List[ObservationEvent]): List[ObservationStateEvent] =
-    events.map(AddObservationEvent(label, _))
+    events.map(AddObservationEvent(file, _))
 
   private val instrumentEvents = List(OBS_PREP,
                                       OBS_START_ACQ,
@@ -92,7 +93,7 @@ class SingleFileFlowTest {
         _        <- h.sendAll(open ++ obs(beforeWrite))
         _        <- h.send(Stop(label))
         _        <- h.waitFor(7.seconds)
-        lateAt   <- h.send(AddObservationEvent(label, OBS_END_DSET_WRITE))
+        lateAt   <- h.send(AddObservationEvent(file, OBS_END_DSET_WRITE))
         _        <- h.waitFor(RetryWindow * 2)
         writes   <- h.writes
         warnings <- h.warnings
@@ -137,7 +138,7 @@ class SingleFileFlowTest {
     val (endAt, writes, warnings) = ObservationHarness.run() { h =>
       for {
         _        <- h.sendAll(open ++ obs(withoutPrep.init))
-        endAt    <- h.send(AddObservationEvent(label, OBS_END_DSET_WRITE))
+        endAt    <- h.send(AddObservationEvent(file, OBS_END_DSET_WRITE))
         _        <- h.send(Stop(label))
         _        <- h.waitFor(RetryWindow * 2)
         writes   <- h.writes
@@ -158,9 +159,9 @@ class SingleFileFlowTest {
     val afterOpen                 = instrumentEvents.filterNot(_ == OBS_PREP)
     val (endAt, writes, warnings) = ObservationHarness.run() { h =>
       for {
-        _        <- h.send(AddObservationEvent(label, OBS_PREP))
+        _        <- h.send(AddObservationEvent(file, OBS_PREP))
         _        <- h.sendAll(open ++ obs(afterOpen.init))
-        endAt    <- h.send(AddObservationEvent(label, OBS_END_DSET_WRITE))
+        endAt    <- h.send(AddObservationEvent(file, OBS_END_DSET_WRITE))
         _        <- h.send(Stop(label))
         _        <- h.waitFor(RetryWindow * 2)
         writes   <- h.writes
@@ -194,7 +195,7 @@ class SingleFileFlowTest {
     val writes = ObservationHarness.run() { h =>
       for {
         _      <- h.sendAll(open ++ obs(instrumentEvents.init))
-        _      <- h.send(AddObservationEvent(label, OBS_END_DSET_WRITE))
+        _      <- h.send(AddObservationEvent(file, OBS_END_DSET_WRITE))
         _      <- h.send(Abort(label))
         _      <- h.waitFor(RetryWindow * 2)
         writes <- h.writes
@@ -229,7 +230,7 @@ class SingleFileFlowTest {
       for {
         _      <- h.sendAll(open ++ obs(instrumentEvents))
         stopAt <- h.send(Stop(label))
-        _      <- h.send(AddObservationEvent(label, OBS_END_DSET_WRITE))
+        _      <- h.send(AddObservationEvent(file, OBS_END_DSET_WRITE))
         _      <- h.waitFor(RetryWindow * 2)
         writes <- h.writes
       } yield (stopAt, writes)

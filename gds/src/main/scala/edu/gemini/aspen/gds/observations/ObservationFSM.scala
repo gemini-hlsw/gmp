@@ -5,8 +5,9 @@ import cats.effect.std.QueueSink
 import cats.effect.syntax.all._
 import cats.syntax.all._
 import edu.gemini.aspen.gds.configuration.RetryConfig
+import edu.gemini.aspen.gds.model.FileId
 import edu.gemini.aspen.gds.syntax.all._
-import edu.gemini.aspen.giapi.data.{ DataLabel, ObservationEvent }
+import edu.gemini.aspen.giapi.data.ObservationEvent
 import java.util.logging.Logger
 
 trait ObservationFSM[F[_]] {
@@ -22,7 +23,7 @@ object ObservationFSM {
   def apply[F[_]](
     retryConfig:    RetryConfig,
     requiredEvents: Set[ObservationEvent],
-    dataLabel:      DataLabel,
+    file:           FileId,
     obsStateQ:      QueueSink[F, ObservationStateEvent]
   )(implicit F: Async[F]): F[ObservationFSM[F]] =
     Ref.of[F, State](Running(Set.empty)).map { state =>
@@ -31,30 +32,30 @@ object ObservationFSM {
           case st @ Running(events) =>
             if (events.contains(obsEvent))
               st -> logger.warningF(
-                s"Duplicate event $obsEvent received for running observation $dataLabel"
+                s"Duplicate event $obsEvent received for running observation $file"
               )
             else if (obsEvent === ObservationEvent.OBS_END_DSET_WRITE)
               WaitingForEvents(events + obsEvent, retryConfig.retries) -> (logger.infoF(
-                s"Received $obsEvent for observation $dataLabel"
+                s"Received $obsEvent for observation $file"
               ) >> qKeywordCollection(obsEvent) >> qStep)
             else
               Running(events + obsEvent)                               -> (logger.infoF(
-                s"Added $obsEvent to running observation $dataLabel"
+                s"Added $obsEvent to running observation $file"
               ) >> qKeywordCollection(obsEvent))
 
           case st @ WaitingForEvents(events, _) =>
             if (events.contains(obsEvent))
               st                                                       -> logger.warningF(
-                s"Duplicate event $obsEvent received for observation $dataLabel, which was waiting for other events to complete."
+                s"Duplicate event $obsEvent received for observation $file, which was waiting for other events to complete."
               )
             else
               WaitingForEvents(events + obsEvent, retryConfig.retries) -> (logger.infoF(
-                s"Received $obsEvent for observation $dataLabel, which was waiting for events to complete."
+                s"Received $obsEvent for observation $file, which was waiting for events to complete."
               ) >> qKeywordCollection(obsEvent) >> qStep)
 
           case st @ _ =>
             st -> logger.infoF(
-              s"Received $obsEvent for observation $dataLabel, which no longer needs events."
+              s"Received $obsEvent for observation $file, which no longer needs events."
             )
         }.flatten
 
@@ -65,7 +66,7 @@ object ObservationFSM {
             state.modify {
               case Running(events) =>
                 WaitingForEvents(events, retryConfig.retries) -> (logger.infoF(
-                  s"Observation $dataLabel stopped by Seqexec"
+                  s"Observation $file stopped by Seqexec"
                 ) >> qStep)
               case st @ _          => st -> F.unit
             }.flatten
@@ -80,25 +81,25 @@ object ObservationFSM {
             val required = requiredEvents.diff(events)
             if (required.isEmpty)
               Completed -> (logger.infoF(
-                s"All events have arrived for observation $dataLabel"
+                s"All events have arrived for observation $file"
               ) >> qComplete)
             else if (remaining > 0)
               WaitingForEvents(events, remaining - 1) -> (logger.warningF(
-                s"Observation $dataLabel waiting for events: ${required.mkString(",")}. $remaining attempts left"
+                s"Observation $file waiting for events: ${required.mkString(",")}. $remaining attempts left"
               ) >> sleepAndRecheck)
             else
               Completed                               ->
                 (logger.warningF(
-                  s"Observation $dataLabel missing these events: ${required.mkString(",")}. Finishing without them."
+                  s"Observation $file missing these events: ${required.mkString(",")}. Finishing without them."
                 ) >> qComplete)
           case st @ _                              => st -> F.unit
         }.flatten
 
         def qKeywordCollection(obsEvent: ObservationEvent): F[Unit] =
-          obsStateQ.offer(ObservationStateEvent.CollectKeywords(dataLabel, obsEvent))
+          obsStateQ.offer(ObservationStateEvent.CollectKeywords(file, obsEvent))
 
-        def qStep: F[Unit]     = obsStateQ.offer(ObservationStateEvent.Step(dataLabel))
-        def qComplete: F[Unit] = obsStateQ.offer(ObservationStateEvent.Complete(dataLabel))
+        def qStep: F[Unit]     = obsStateQ.offer(ObservationStateEvent.Step(file))
+        def qComplete: F[Unit] = obsStateQ.offer(ObservationStateEvent.Complete(file))
 
         // If we receive another event in the meantime, this will still fire. But, it doesn't really matter.
         // Receiving an event resets the attempts, so if we're still waiting, we just might have an extra check
