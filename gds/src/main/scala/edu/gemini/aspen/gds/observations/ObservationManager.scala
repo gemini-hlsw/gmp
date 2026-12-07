@@ -7,6 +7,7 @@ import cats.effect.syntax.all._
 import cats.syntax.all._
 import edu.gemini.aspen.gds.configuration.ObservationConfig
 import edu.gemini.aspen.gds.keywords.{ CollectedKeyword, KeywordManager }
+import edu.gemini.aspen.gds.model.FileId
 import edu.gemini.aspen.gds.observations.ObservationStateEvent._
 import edu.gemini.aspen.gds.syntax.all._
 import edu.gemini.aspen.giapi.data.DataLabel
@@ -24,7 +25,7 @@ object ObservationManager {
     config:         ObservationConfig,
     keywordManager: KeywordManager[F],
     obsStateQ:      QueueSink[F, ObservationStateEvent],
-    fitsQ:          QueueSink[F, (DataLabel, List[CollectedKeyword])]
+    fitsQ:          QueueSink[F, (FileId, List[CollectedKeyword])]
   )(implicit F: Async[F]): F[ObservationManager[F]] =
     (Ref.of(Map[DataLabel, ObservationItem[F]]()),
      Ref.of(Map[DataLabel, FiniteDuration]())
@@ -36,15 +37,17 @@ object ObservationManager {
           finished.update(_.updated(dataLabel, now + config.lifespan))
         )
 
-      def addDataLabel(dataLabel: DataLabel): F[ObservationItem[F]] =
+      def addDataLabel(dataLabel: DataLabel): F[ObservationItem[F]] = {
+        val file = FileId(dataLabel, dataLabel.getName)
         for {
           _   <- logIfExists(dataLabel)
           now <- Clock[F].realTime
-          fsm <- ObservationFSM(config.eventRetries, config.requiredEvents, dataLabel, obsStateQ)
-          item = ObservationItem(fsm, now + config.lifespan)
+          fsm <- ObservationFSM(config.eventRetries, config.requiredEvents, file, obsStateQ)
+          item = ObservationItem(file, fsm, now + config.lifespan)
           _   <- mapref.setKeyValue(dataLabel, item)
-          _   <- keywordManager.initialize(dataLabel)
+          _   <- keywordManager.initialize(file)
         } yield item
+      }
 
       def logIfExists(dataLabel: DataLabel): F[Unit] =
         mapref(dataLabel).get.flatMap {
@@ -76,37 +79,37 @@ object ObservationManager {
                 obsStateQ.offer(Delete(dataLabel))
 
             case Delete(dataLabel) =>
-              logger.infoF(s"Removing observation $dataLabel") >> keywordManager.delete(
-                dataLabel
-              ) >> mapref.unsetKey(dataLabel) >> markFinished(dataLabel)
+              logger.infoF(s"Removing observation $dataLabel") >>
+                mapref(dataLabel).get.flatMap(_.traverse_(i => keywordManager.delete(i.file))) >>
+                mapref.unsetKey(dataLabel) >> markFinished(dataLabel)
 
-            case e @ AddObservationEvent(dataLabel, obsEvent) =>
-              logEvent(e) *> withObsItem(dataLabel, e)(_.fsm.addObservationEvent(obsEvent))
+            case e @ AddObservationEvent(file, obsEvent) =>
+              logEvent(e) *> withObsItem(file.dataLabel, e)(_.fsm.addObservationEvent(obsEvent))
 
             case e @ AddKeyword(dataLabel, keyword) =>
-              withObsItem(dataLabel, e)(_ => keywordManager.add(dataLabel, keyword))
+              withObsItem(dataLabel, e)(i => keywordManager.add(i.file, keyword))
 
-            case e @ CollectKeywords(dataLabel, obsEvent) =>
-              logEvent(e) *> withObsItem(dataLabel, e)(_ =>
-                keywordManager.collect(dataLabel, obsEvent)
+            case e @ CollectKeywords(file, obsEvent) =>
+              logEvent(e) *> withObsItem(file.dataLabel, e)(_ =>
+                keywordManager.collect(file, obsEvent)
               )
 
-            case e @ Step(dataLabel) => withObsItem(dataLabel, e)(_.fsm.step)
+            case e @ Step(file) => withObsItem(file.dataLabel, e)(_.fsm.step)
 
-            case e @ Complete(dataLabel) =>
+            case e @ Complete(file) =>
               // Waiting for keywords can take seconds, so it runs off the queue to keep
               // other observations moving.
-              withObsItem(dataLabel, e) { _ =>
+              withObsItem(file.dataLabel, e) { _ =>
                 (for {
-                  kws <- keywordManager.get(dataLabel)
+                  kws <- keywordManager.get(file)
                   _   <-
-                    logger.infoF(s"Got these keywords for $dataLabel:\n\t${kws.mkString("\n\t")}")
-                  _   <- fitsQ.offer((dataLabel, kws))
+                    logger.infoF(s"Got these keywords for $file:\n\t${kws.mkString("\n\t")}")
+                  _   <- fitsQ.offer((file, kws))
                 } yield ())
                   .handleErrorWith(e =>
-                    logger.severeF(s"Failed to complete observation $dataLabel: ${e.getMessage}", e)
+                    logger.severeF(s"Failed to complete observation $file: ${e.getMessage}", e)
                   )
-                  .guarantee(obsStateQ.offer(Delete(dataLabel)))
+                  .guarantee(obsStateQ.offer(Delete(file.dataLabel)))
                   .start
                   .void
               }
@@ -153,6 +156,7 @@ object ObservationManager {
     }
 
   final case class ObservationItem[F[_]](
+    file:       FileId,
     fsm:        ObservationFSM[F],
     expiration: FiniteDuration
   )

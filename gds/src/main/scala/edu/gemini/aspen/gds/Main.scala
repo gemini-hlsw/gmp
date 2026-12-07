@@ -9,9 +9,9 @@ import scala.concurrent.duration._
 import edu.gemini.aspen.gds.configuration.GdsConfiguration
 import edu.gemini.aspen.gds.fits.FitsFileProcessor
 import edu.gemini.aspen.gds.keywords._
+import edu.gemini.aspen.gds.model.FileId
 import edu.gemini.aspen.gds.observations.{ ObservationManager, ObservationStateEvent }
 import edu.gemini.aspen.gds.seqexec.SeqexecServer
-import edu.gemini.aspen.giapi.data.DataLabel
 import edu.gemini.aspen.giapi.status.StatusDatabaseService
 import edu.gemini.epics.EpicsReader
 
@@ -26,7 +26,7 @@ object Main {
     obsStateQ:      Queue[IO, ObservationStateEvent]
   ): IO[Unit] =
     for {
-      fitsQ        <- Queue.unbounded[IO, (DataLabel, List[CollectedKeyword])]
+      fitsQ        <- Queue.unbounded[IO, (FileId, List[CollectedKeyword])]
       keywordConfig = config.keywords
       kwMgr        <- KeywordManager[IO](
                         config.keywordRetries,
@@ -44,8 +44,8 @@ object Main {
       obsProcess    = Stream
                         .fromQueueUnterminated(obsStateQ)
                         .foreach(obsMgr.process)
-      fitsProcess   = Stream.fromQueueUnterminated(fitsQ).foreach { case (dl, kwl) =>
-                        fitsProcessor.processFile(dl, kwl)
+      fitsProcess   = Stream.fromQueueUnterminated(fitsQ).foreach { case (file, kwl) =>
+                        fitsProcessor.processFile(file, kwl)
                       }
       app          <- Stream(seqexecServer, obsPurge, obsProcess, fitsProcess).parJoinUnbounded.compile.drain
     } yield app

@@ -11,10 +11,9 @@ import edu.gemini.aspen.gds.configuration.{
   SetPermissionsConfig
 }
 import edu.gemini.aspen.gds.keywords.CollectedKeyword
-import edu.gemini.aspen.gds.model.KeywordSource
+import edu.gemini.aspen.gds.model.{ FileId, KeywordSource }
 import edu.gemini.aspen.gds.syntax.all._
 import edu.gemini.aspen.gds.transfer.FitsFileTransferrer
-import edu.gemini.aspen.giapi.data.DataLabel
 import fs2.io.file.{ Files => Fs2Files }
 import fs2.io.file.Path
 import java.util.logging.Logger
@@ -22,7 +21,7 @@ import scala.concurrent.duration._
 import scala.sys.process._
 
 sealed trait FitsFileProcessor[F[_]] {
-  def processFile(dataLabel: DataLabel, keywords: List[CollectedKeyword]): F[Unit]
+  def processFile(file: FileId, keywords: List[CollectedKeyword]): F[Unit]
 }
 
 object FitsFileProcessor {
@@ -38,12 +37,12 @@ object FitsFileProcessor {
           .forSource(KeywordSource.Instrument)
           .groupMap(_.index.index)(_.keyword.key)
 
-      def processFile(dataLabel: DataLabel, keywords: List[CollectedKeyword]): F[Unit] = {
-        val inFileName  = dataLabel.getName
+      def processFile(file: FileId, keywords: List[CollectedKeyword]): F[Unit] = {
+        val inFileName  = file.name
         val outFileName =
-          if (fitsConfig.addSuffix && !dataLabel.getName.endsWith(".fits"))
-            s"${dataLabel.getName}.fits"
-          else dataLabel.getName
+          if (fitsConfig.addSuffix && !file.name.endsWith(".fits"))
+            s"${file.name}.fits"
+          else file.name
 
         val result = for {
           _      <- logger.infoF(s"Preparing to transfer FITS file $outFileName")
@@ -60,7 +59,7 @@ object FitsFileProcessor {
         } yield ()
         result.handleErrorWith(e =>
           logger.severeF(
-            s"Error transferring fits file for observation $dataLabel: ${e.getMessage}",
+            s"Error transferring fits file for observation $file: ${e.getMessage}",
             e
           )
         )

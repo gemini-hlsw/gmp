@@ -7,8 +7,8 @@ import cats.effect.unsafe.implicits.global
 import edu.gemini.aspen.gds.configuration.{ ObservationConfig, RetryConfig }
 import edu.gemini.aspen.gds.fits.{ FitsKeyword, FitsValue }
 import edu.gemini.aspen.gds.keywords.{ CollectedKeyword, Count, KeywordCollector, KeywordManager }
-import edu.gemini.aspen.gds.model.KeywordSource
-import edu.gemini.aspen.giapi.data.{ DataLabel, ObservationEvent }
+import edu.gemini.aspen.gds.model.{ FileId, KeywordSource }
+import edu.gemini.aspen.giapi.data.ObservationEvent
 import fs2.Stream
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.logging.{ Handler, Level, LogRecord, Logger }
@@ -108,14 +108,14 @@ object ObservationHarness {
   private def recordingSink(
     recorded: Ref[IO, Vector[Write]],
     t0:       FiniteDuration
-  ): QueueSink[IO, (DataLabel, List[CollectedKeyword])] =
-    new QueueSink[IO, (DataLabel, List[CollectedKeyword])] {
-      def offer(a: (DataLabel, List[CollectedKeyword])): IO[Unit] =
+  ): QueueSink[IO, (FileId, List[CollectedKeyword])] =
+    new QueueSink[IO, (FileId, List[CollectedKeyword])] {
+      def offer(a: (FileId, List[CollectedKeyword])): IO[Unit] =
         IO.monotonic.flatMap { now =>
-          recorded.update(_ :+ Write(now - t0, a._1.getName, a._2.map(describe).sorted))
+          recorded.update(_ :+ Write(now - t0, a._1.name, a._2.map(describe).sorted))
         }
 
-      def tryOffer(a: (DataLabel, List[CollectedKeyword])): IO[Boolean] = offer(a).as(true)
+      def tryOffer(a: (FileId, List[CollectedKeyword])): IO[Boolean] = offer(a).as(true)
     }
 
   private def capturedLogs: Resource[IO, ConcurrentLinkedQueue[LogRecord]] = {
