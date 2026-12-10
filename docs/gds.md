@@ -49,7 +49,7 @@ sequenceDiagram
 
     Q->>KM: get keywords, wait while collectors run
     KM-->>Q: collected keywords
-    Q->>FP: label and keywords on fitsQ
+    Q->>FP: file and keywords on fitsQ
     Q->>Q: Delete removes the observation
     FP->>FS: read source, write temp file with new cards
     FP->>FS: move to DHS_PERMANENT_SCIENCE_DATA_PATH/label
@@ -65,24 +65,29 @@ Without seqexec, the first observation event creates the observation, and the wa
 | Stream | What it does |
 | --- | --- |
 | `obsProcess` | Takes `ObservationStateEvent`s from `obsStateQ` and gives each one to `ObservationManager.process`, one at a time. |
-| `fitsProcess` | Takes `(DataLabel, List[CollectedKeyword])` pairs from `fitsQ` and writes each FITS file with `FitsFileProcessor`. |
+| `fitsProcess` | Takes `(FileId, List[CollectedKeyword])` pairs from `fitsQ` and writes each FITS file with `FitsFileProcessor`. |
 | `seqexecServer` | An HTTP server that turns seqexec requests into `ObservationStateEvent`s on `obsStateQ`. |
 | `obsPurge` | Puts a `PurgeStale` event on `obsStateQ` every `observation.cleanupRate`. |
 
 Every input becomes an `ObservationStateEvent` on `obsStateQ`. The state machine also puts its own follow-up events (`CollectKeywords`, `Step`, `Complete`, `Delete`) on the same queue. Because `obsProcess` handles one event at a time, events for one observation are applied in order and never race each other.
 
-The `ObservationStateEvent` cases are defined in `observations/ObservationStateEvent.scala`.
+The `ObservationStateEvent` cases are defined in `observations/ObservationStateEvent.scala`. Some events name a dataset label and some name a file.
+
+- A **label** (`DataLabel`) identifies one observe command. Seqexec requests name a label.
+- A **file** (`FileId(dataLabel, name)`, in `model/FileId.scala`) identifies one FITS file under a label. Observation events, keyword collection, and the FITS write name a file.
+
+Today every label has exactly one file, and the name of that file is the label. `ObservationManager` creates it when it creates the observation.
 
 | Event | Who sends it | Effect |
 | --- | --- | --- |
 | `Start(label)` | seqexec `open-observation` | Creates the observation, replacing any observation with the same label. |
 | `AddKeyword(label, kw)` | seqexec `open-observation` and `keywords` | Stores a keyword value sent by seqexec. |
-| `AddObservationEvent(label, ev)` | the instrument over JMS | Records an observation event in the state machine. |
+| `AddObservationEvent(file, ev)` | the instrument over JMS | Records an observation event in the state machine. |
 | `Stop(label)` | seqexec `close-observation` | Records `EXT_END_OBS` and starts waiting for missing events. |
 | `Abort(label)` | seqexec `abort-observation` | Queues `Delete`. No file is written. |
-| `CollectKeywords(label, ev)` | the state machine | Runs the keyword collectors for that event. |
-| `Step(label)` | the state machine | Checks whether all required events have arrived. |
-| `Complete(label)` | the state machine | Starts a background task that gathers the collected keywords, queues the FITS write, and queues `Delete`. |
+| `CollectKeywords(file, ev)` | the state machine | Runs the keyword collectors for that event. |
+| `Step(file)` | the state machine | Checks whether all required events have arrived. |
+| `Complete(file)` | the state machine | Starts a background task that gathers the collected keywords, queues the FITS write, and queues `Delete`. |
 | `Delete(label)` | `Abort`, `Complete`, `PurgeStale` | Removes the observation and its keywords, and marks the label finished. |
 | `PurgeStale` | `obsPurge` timer | Queues `Delete` for each observation older than `observation.lifespan`, and forgets finished labels of the same age. |
 
@@ -90,7 +95,7 @@ The `ObservationStateEvent` cases are defined in `observations/ObservationStateE
 
 ### Observation events over JMS
 
-The instrument publishes `ObservationEvent`s through giapi-glue on the topic `edu.gemini.aspen.giapi.data.obsevents`. GMP's `JmsObservationEventListener` receives them, and the handler that `GdsBootstrap` registers turns each one into `AddObservationEvent(label, event)`.
+The instrument publishes `ObservationEvent`s through giapi-glue on the topic `edu.gemini.aspen.giapi.data.obsevents`. GMP's `JmsObservationEventListener` receives them, and the handler that `GdsBootstrap` registers turns each one into `AddObservationEvent(FileId(label, label.getName), event)`. The JMS message carries one name, so the file name is always the label.
 
 The events, in the order `ObservationEvent` defines them:
 
@@ -121,7 +126,7 @@ Seqexec is optional. When no `open-observation` arrives, the first JMS event for
 
 ## The life of an observation
 
-`ObservationManager` keeps a map from data label to an `ObservationItem`, which holds one `ObservationFSM` and an expiration time (`now + observation.lifespan`). `KeywordManager` keeps a parallel map from data label to the keywords collected so far.
+`ObservationManager` keeps a map from data label to an `ObservationItem`, which holds the `FileId` of the label's file, one `ObservationFSM`, and an expiration time (`now + observation.lifespan`). `KeywordManager` keeps a parallel map from `FileId` to the keywords collected so far.
 
 `ObservationFSM` (`observations/ObservationFSM.scala`) has three states.
 
@@ -129,7 +134,9 @@ Seqexec is optional. When no `open-observation` arrives, the first JMS event for
 - `WaitingForEvents(events, remaining)` has seen the end of the observation and checks whether the required events have arrived. `remaining` counts the checks left.
 - `Completed` needs no more events.
 
-The required events are every `ObservationEvent` except `EXT_START_OBS`, `OBS_START_READOUT`, and `OBS_END_READOUT`. That leaves `OBS_PREP`, `OBS_START_ACQ`, `OBS_END_ACQ`, `OBS_START_DSET_WRITE`, `OBS_END_DSET_WRITE`, and `EXT_END_OBS`.
+The required events are the events a file needs before GDS writes it. They come from the optional setting `observation.requiredEvents`, a comma-separated list of `ObservationEvent` names. When the setting is absent, the required events are every `ObservationEvent` except `EXT_START_OBS`, `OBS_START_READOUT`, and `OBS_END_READOUT`. That leaves `OBS_PREP`, `OBS_START_ACQ`, `OBS_END_ACQ`, `OBS_START_DSET_WRITE`, `OBS_END_DSET_WRITE`, and `EXT_END_OBS`. An unknown name in the list is a configuration error, so GDS does not start.
+
+The rest of this page describes the default list. With a list that leaves out `EXT_END_OBS`, the observation completes when `OBS_END_DSET_WRITE` arrives and the other listed events are present. It does not wait for `close-observation`.
 
 ```mermaid
 stateDiagram-v2
@@ -145,7 +152,7 @@ stateDiagram-v2
 
 ### Running
 
-Each new event is added to the set, and a `CollectKeywords(label, event)` is queued. A duplicate event logs a warning and is ignored, so its keywords are not collected twice.
+Each new event is added to the set, and a `CollectKeywords(file, event)` is queued. A duplicate event logs a warning and is ignored, so its keywords are not collected twice.
 
 ### Moving to WaitingForEvents
 
@@ -170,7 +177,7 @@ The usual case is `OBS_END_DSET_WRITE` from the instrument followed shortly by `
 
 ### Completing
 
-`Complete(label)` asks `KeywordManager.get(label)` for the collected keywords. If some collectors are still running, `get` sleeps `keyword.collection.sleep` and asks again, up to `keyword.collection.retries` times, then returns what it has. GDS then puts `(label, keywords)` on `fitsQ` and queues `Delete(label)`. This runs in a background task, so the wait does not hold up events for other observations. `Delete` is queued even if the task fails.
+`Complete(file)` asks `KeywordManager.get(file)` for the collected keywords. If some collectors are still running, `get` sleeps `keyword.collection.sleep` and asks again, up to `keyword.collection.retries` times, then returns what it has. GDS then puts `(file, keywords)` on `fitsQ` and queues `Delete(label)` for the label of that file. This runs in a background task, so the wait does not hold up events for other observations. `Delete` is queued even if the task fails.
 
 ### Ending without a file
 
@@ -191,7 +198,7 @@ The source decides where the value comes from.
 | `SEQEXEC` | A value seqexec posted over HTTP | not collected, sent with `AddKeyword` |
 | `INSTRUMENT` | Already in the file the instrument wrote | not collected, checked when the file is written |
 
-`CollectKeywords(label, event)` calls every collector with the event. Each collector picks its config rows for that event and starts one background task per row. The EPICS collector starts one task per channel instead. Before a task starts, the observation's `waitingCount` goes up by one. When the task finishes, it stores a `CollectedKeyword` and the count goes down by one. A task never fails outright. A read error becomes `CollectedKeyword.Error` with the message.
+`CollectKeywords(file, event)` calls every collector with the event. Each collector picks its config rows for that event and starts one background task per row. The EPICS collector starts one task per channel instead. Before a task starts, the file's `waitingCount` goes up by one. When the task finishes, it stores a `CollectedKeyword` and the count goes down by one. A task never fails outright. A read error becomes `CollectedKeyword.Error` with the message.
 
 `CollectKeywords` returns as soon as the tasks are started, so slow EPICS reads do not block the queue during the observation. The wait happens later, in `KeywordManager.get` at completion.
 
@@ -215,7 +222,7 @@ One exception: a `CONSTANT` row whose value is bad is omitted even when the row 
 
 `FitsFileProcessor.processFile` runs once for each entry on `fitsQ`, one file at a time.
 
-1. The source file is `DHS_SCIENCE_DATA_PATH/<label>`. These paths come from GMP's `SimplePropertyHolder` configuration, not from the GDS configuration.
+1. The source file is `DHS_SCIENCE_DATA_PATH/<name>`, where `<name>` is the name in the `FileId`. Today that name is the label, so the steps below write `<label>`. These paths come from GMP's `SimplePropertyHolder` configuration, not from the GDS configuration.
 2. The destination is `DHS_PERMANENT_SCIENCE_DATA_PATH/<label>`. When `APPEND_FITS_EXTENSION` is `true` and the label does not end in `.fits`, `.fits` is added to the destination name only. When the destination already exists, GDS adds `-1`, `-2`, and so on to the name instead of overwriting.
 3. `FitsFileTransferrer.transfer` streams the source in 2880-byte records into a temporary file next to the destination. For each header unit it checks that the `INSTRUMENT` keywords configured for that header index are present, and it inserts the new cards for that header index just before `END`. Header index 0 is the primary header.
 4. The temporary file is moved to the destination.
@@ -233,6 +240,7 @@ GDS reads `edu.gemini.aspen.gds.GdsConfiguration-default.cfg` and GMP's property
 | `keywordsConfiguration` | `${conf.base}/gds-keywords.conf` | The keyword rows |
 | `observation.event.retries` | `3` | Checks for missing events after the end of an observation |
 | `observation.event.sleep` | `5 seconds` | Wait between those checks |
+| `observation.requiredEvents` | not set | The events a file needs before GDS writes it. Not set means the default list in [The life of an observation](#the-life-of-an-observation) |
 | `keyword.collection.retries` | `3` | Checks for unfinished collectors at completion |
 | `keyword.collection.sleep` | `5 seconds` | Wait between those checks |
 | `observation.lifespan` | `12 hours` | Age at which `PurgeStale` removes an observation |
