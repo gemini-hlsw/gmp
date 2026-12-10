@@ -66,12 +66,12 @@ public class ActiveMQJMSProviderTest {
         String brokerUrl = "failover:(vm://testBroker?broker.persistent=false)";
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
 
-        final AtomicBoolean started = new AtomicBoolean(false);
+        final CountDownLatch started = new CountDownLatch(1);
 
         JmsArtifact jmsArtifact = new JmsArtifact() {
             @Override
             public void startJms(JmsProvider provider) throws JMSException {
-                started.set(true);
+                started.countDown();
             }
 
             @Override
@@ -80,13 +80,11 @@ public class ActiveMQJMSProviderTest {
         };
         provider.bindJmsArtifact(jmsArtifact);
 
-        assertFalse(started.get());
+        assertEquals(1, started.getCount());
 
         provider.startConnection();
 
-        TimeUnit.SECONDS.sleep(2);
-
-        assertTrue(started.get());
+        assertTrue(started.await(30, TimeUnit.SECONDS));
     }
 
     @Test
@@ -94,26 +92,24 @@ public class ActiveMQJMSProviderTest {
         String brokerUrl = "failover:(vm://testBroker?broker.persistent=false)";
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
 
-        final AtomicBoolean started = new AtomicBoolean(false);
+        final CountDownLatch started = new CountDownLatch(1);
 
         JmsArtifact jmsArtifact = new JmsArtifact() {
             @Override
             public void startJms(JmsProvider provider) throws JMSException {
-                started.set(true);
+                started.countDown();
             }
 
             @Override
             public void stopJms() {
             }
         };
-        assertFalse(started.get());
+        assertEquals(1, started.getCount());
         provider.startConnection();
 
         provider.bindJmsArtifact(jmsArtifact);
 
-        TimeUnit.SECONDS.sleep(2);
-
-        assertTrue(started.get());
+        assertTrue(started.await(30, TimeUnit.SECONDS));
     }
 
     @Test
@@ -121,12 +117,12 @@ public class ActiveMQJMSProviderTest {
         String brokerUrl = "failover:(vm://testBroker?broker.persistent=false)";
         ActiveMQJmsProvider provider = new ActiveMQJmsProvider(brokerUrl, 1000);
 
-        final AtomicBoolean called = new AtomicBoolean(false);
+        final CountDownLatch called = new CountDownLatch(1);
 
         JmsArtifact jmsArtifact = new JmsArtifact() {
             @Override
             public void startJms(JmsProvider provider) throws JMSException {
-                called.set(true);
+                called.countDown();
                 throw new RuntimeException();
             }
 
@@ -134,14 +130,12 @@ public class ActiveMQJMSProviderTest {
             public void stopJms() {
             }
         };
-        assertFalse(called.get());
+        assertEquals(1, called.getCount());
         provider.startConnection();
 
         // The thrown exception should not affect this call
         provider.bindJmsArtifact(jmsArtifact);
 
-        TimeUnit.SECONDS.sleep(2);
-
-        assertTrue(called.get());
+        assertTrue(called.await(30, TimeUnit.SECONDS));
     }
 }
