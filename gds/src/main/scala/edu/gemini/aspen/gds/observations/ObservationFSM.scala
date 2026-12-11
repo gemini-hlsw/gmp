@@ -24,11 +24,18 @@ object ObservationFSM {
     retryConfig:    RetryConfig,
     requiredEvents: Set[ObservationEvent],
     file:           FileId,
-    obsStateQ:      QueueSink[F, ObservationStateEvent]
+    obsStateQ:      QueueSink[F, ObservationStateEvent],
+    initial:        Set[ObservationEvent]
   )(implicit F: Async[F]): F[ObservationFSM[F]] =
-    Ref.of[F, State](Running(Set.empty)).map { state =>
+    Ref.of[F, State](Running(initial)).map { state =>
       new ObservationFSM[F] {
-        def addObservationEvent(obsEvent: ObservationEvent): F[Unit] = state.modify {
+        def addObservationEvent(obsEvent: ObservationEvent): F[Unit] =
+          add(obsEvent, qKeywordCollection(obsEvent))
+
+        // The keywords of the open belong to the dataset label, which collects them once.
+        def startObservation: F[Unit] = add(ObservationEvent.EXT_START_OBS, F.unit)
+
+        def add(obsEvent: ObservationEvent, collect: F[Unit]): F[Unit] = state.modify {
           case st @ Running(events) =>
             if (events.contains(obsEvent))
               st -> logger.warningF(
@@ -37,11 +44,11 @@ object ObservationFSM {
             else if (obsEvent === ObservationEvent.OBS_END_DSET_WRITE)
               WaitingForEvents(events + obsEvent, retryConfig.retries) -> (logger.infoF(
                 s"Received $obsEvent for observation $file"
-              ) >> qKeywordCollection(obsEvent) >> qStep)
+              ) >> collect >> qStep)
             else
               Running(events + obsEvent)                               -> (logger.infoF(
                 s"Added $obsEvent to running observation $file"
-              ) >> qKeywordCollection(obsEvent))
+              ) >> collect)
 
           case st @ WaitingForEvents(events, _) =>
             if (events.contains(obsEvent))
@@ -51,15 +58,13 @@ object ObservationFSM {
             else
               WaitingForEvents(events + obsEvent, retryConfig.retries) -> (logger.infoF(
                 s"Received $obsEvent for observation $file, which was waiting for events to complete."
-              ) >> qKeywordCollection(obsEvent) >> qStep)
+              ) >> collect >> qStep)
 
           case st @ _ =>
             st -> logger.infoF(
               s"Received $obsEvent for observation $file, which no longer needs events."
             )
         }.flatten
-
-        def startObservation: F[Unit] = addObservationEvent(ObservationEvent.EXT_START_OBS)
 
         def stopObservation: F[Unit] =
           addObservationEvent(ObservationEvent.EXT_END_OBS) *>

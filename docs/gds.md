@@ -69,26 +69,27 @@ Without seqexec/observe, the first observation event creates the observation, an
 | `seqexecServer` | An HTTP server that turns seqexec/observe requests into `ObservationStateEvent`s on `obsStateQ`. |
 | `obsPurge` | Puts a `PurgeStale` event on `obsStateQ` every `observation.cleanupRate`. |
 
-Every input becomes an `ObservationStateEvent` on `obsStateQ`. The state machine also puts its own follow-up events (`CollectKeywords`, `Step`, `Complete`, `Delete`) on the same queue. Because `obsProcess` handles one event at a time, events for one observation are applied in order and never race each other.
+Every input becomes an `ObservationStateEvent` on `obsStateQ`. The state machine also puts its own follow-up events (`CollectKeywords`, `Step`, `Complete`, `FileDone`, `Delete`) on the same queue. Because `obsProcess` handles one event at a time, events for one observation are applied in order and never race each other.
 
 The `ObservationStateEvent` cases are defined in `observations/ObservationStateEvent.scala`. Some events name a dataset label and some name a file.
 
 - A **label** (`DataLabel`) identifies one observe command. Seqexec/Observe requests name a label.
 - A **file** (`FileId(dataLabel, name)`, in `model/FileId.scala`) identifies one FITS file under a label. Observation events, keyword collection, and the FITS write name a file.
 
-Today every label has exactly one file, and the name of that file is the label. `ObservationManager` creates it when it creates the observation.
+A label can own several files. An instrument that writes one file per observe command has one file, and its name is the label. `ObservationManager` creates a file on the first observation event that names it. A `close-observation` for a label that has no file yet creates the file named after the label.
 
 | Event | Who sends it | Effect |
 | --- | --- | --- |
-| `Start(label)` | seqexec/observe `open-observation` | Creates the observation. If events already created it, opens that one and keeps its events and keywords. A second `Start` replaces the observation. |
-| `AddKeyword(label, kw)` | seqexec/observe `open-observation` and `keywords` | Stores a keyword value sent by seqexec/observe. |
-| `AddObservationEvent(file, ev)` | the instrument over JMS | Records an observation event in the state machine. |
-| `Stop(label)` | seqexec/observe `close-observation` | Records `EXT_END_OBS` and starts waiting for missing events. |
+| `Start(label)` | seqexec/observe `open-observation` | Creates the label entry and collects the `EXT_START_OBS` keywords for the label. If events already created the entry, opens that one and keeps its files and keywords. A second `Start` replaces the entry. |
+| `AddKeyword(label, kw)` | seqexec/observe `open-observation` and `keywords` | Stores a keyword value sent by seqexec/observe on the label. Every file of the label gets it when the file is written. |
+| `AddObservationEvent(file, ev)` | the instrument over JMS | Records an observation event in the state machine of that file, creating the file if it is new. Moves the expiration of the label forward. |
+| `Stop(label)` | seqexec/observe `close-observation` | Closes the label. Each file still open records `EXT_END_OBS` and starts waiting for its missing events. |
 | `Abort(label)` | seqexec/observe `abort-observation` | Queues `Delete`. No file is written. |
 | `CollectKeywords(file, ev)` | the state machine | Runs the keyword collectors for that event. |
 | `Step(file)` | the state machine | Checks whether all required events have arrived. |
-| `Complete(file)` | the state machine | Starts a background task that gathers the collected keywords, queues the FITS write, and queues `Delete`. |
-| `Delete(label)` | `Abort`, `Complete`, `PurgeStale` | Removes the observation and its keywords, and marks the label finished. |
+| `Complete(file)` | the state machine | Starts a background task that gathers the keywords of the file and of its label, queues the FITS write, and queues `FileDone`. |
+| `FileDone(file)` | `Complete` | Forgets the file and remembers its name as done. When the label is closed and no file is left open, removes the label as `Delete` does. |
+| `Delete(label)` | `Abort`, `PurgeStale` | Removes the label, its open files and their keywords, and marks the label finished. |
 | `PurgeStale` | `obsPurge` timer | Queues `Delete` for each observation older than `observation.lifespan`, and forgets finished labels of the same age. |
 
 ## The two inputs
@@ -122,11 +123,13 @@ Two more events are internal to GDS. `EXT_START_OBS` is added when seqexec/obser
 
 Each keyword is `{"keyword": "...", "value_type": "INT|DOUBLE|STRING|BOOLEAN", "value": "..."}`. The server replies `Success` as soon as the events are queued, before GDS processes them.
 
-Seqexec/Observe is optional. When no `open-observation` arrives, the first JMS event for a label creates the observation. The log shows `Observation not found for event` followed by the event being added. This was observed on a running GMP. An `open-observation` that arrives after such an event joins the same observation, so the keywords collected so far are kept. A label that already finished is not created again. Its late events are dropped with `Ignoring late event for finished observation`, until a new `Start` for that label or until `observation.lifespan` passes.
+Seqexec/Observe is optional. When no `open-observation` arrives, the first JMS event for a label creates the observation. The log shows `Observation not found for event` followed by the event being added. This was observed on a running GMP. An `open-observation` that arrives after such an event joins the same observation, so the keywords collected so far are kept. A file that was already written is not created again, and neither is a label that already finished. Their late events are dropped with `Ignoring late event for finished observation`, until a new `Start` for that label or until `observation.lifespan` passes.
 
 ## The life of an observation
 
-`ObservationManager` keeps a map from data label to an `ObservationItem`, which holds the `FileId` of the label's file, one `ObservationFSM`, and an expiration time (`now + observation.lifespan`). `KeywordManager` keeps a parallel map from `FileId` to the keywords collected so far.
+`ObservationManager` keeps a map from data label to a `LabelItem`. It holds one `ObservationFSM` for each file still open, the names of the files already done, whether the label was opened and closed, and an expiration time (`now + observation.lifespan`, renewed on every observation event). `KeywordManager` keeps a parallel map from `FileId` to the keywords collected so far. The keywords of the label itself, which are the ones seqexec/observe sends and the ones collected at `EXT_START_OBS`, are stored under the file named after the label.
+
+Each file has its own state machine, so the rest of this section applies to every file on its own.
 
 `ObservationFSM` (`observations/ObservationFSM.scala`) has three states.
 
@@ -177,11 +180,11 @@ The usual case is `OBS_END_DSET_WRITE` from the instrument followed shortly by `
 
 ### Completing
 
-`Complete(file)` asks `KeywordManager.get(file)` for the collected keywords. If some collectors are still running, `get` sleeps `keyword.collection.sleep` and asks again, up to `keyword.collection.retries` times, then returns what it has. GDS then puts `(file, keywords)` on `fitsQ` and queues `Delete(label)` for the label of that file. This runs in a background task, so the wait does not hold up events for other observations. `Delete` is queued even if the task fails.
+`Complete(file)` asks `KeywordManager.get(file)` for the collected keywords. If some collectors are still running, `get` sleeps `keyword.collection.sleep` and asks again, up to `keyword.collection.retries` times, then returns what it has. It adds the keywords of the label when the file is not the one named after the label. GDS then puts `(file, keywords)` on `fitsQ` and queues `FileDone(file)`. This runs in a background task, so the wait does not hold up events for other observations. `FileDone` is queued even if the task fails. A label that is never closed stays in memory, with its done files, until `PurgeStale` removes it.
 
 ### Ending without a file
 
-`Abort` and `PurgeStale` both lead to `Delete` without a FITS write. `PurgeStale` removes observations whose expiration has passed. This is the cleanup for observations that never received `OBS_END_DSET_WRITE` or `close-observation`.
+`Abort` and `PurgeStale` both lead to `Delete` without a FITS write. Files of the label that were already written stay in the destination directory. `PurgeStale` removes observations whose expiration has passed. This is the cleanup for observations that never received `OBS_END_DSET_WRITE` or `close-observation`.
 
 ## How keyword values are collected
 

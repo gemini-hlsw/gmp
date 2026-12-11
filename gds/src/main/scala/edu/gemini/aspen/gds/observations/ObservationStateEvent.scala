@@ -20,5 +20,6 @@ object ObservationStateEvent {
   // used by ObservationFSM to step through the observation completion.
   final case class Step(file: FileId) extends ObservationStateEvent
   final case class Complete(file: FileId) extends ObservationStateEvent
+  final case class FileDone(file: FileId) extends ObservationStateEvent
   case object PurgeStale extends ObservationStateEvent
 }
