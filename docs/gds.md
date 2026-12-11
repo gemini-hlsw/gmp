@@ -82,7 +82,8 @@ A label can own several files. An instrument that writes one file per observe co
 | --- | --- | --- |
 | `Start(label)` | seqexec/observe `open-observation` | Creates the label entry and collects the `EXT_START_OBS` keywords for the label. If events already created the entry, opens that one and keeps its files and keywords. A second `Start` replaces the entry. |
 | `AddKeyword(label, kw)` | seqexec/observe `open-observation` and `keywords` | Stores a keyword value sent by seqexec/observe on the label. Every file of the label gets it when the file is written. |
-| `AddObservationEvent(file, ev)` | the instrument over JMS | Records an observation event in the state machine of that file, creating the file if it is new. Moves the expiration of the label forward. |
+| `AddFileKeyword(file, kw)` | seqexec/observe `keywords` with `file_name` | Stores a keyword value for that file only, creating the file if it is new. Dropped with a warning when the file was already written. |
+| `AddObservationEvent(file, ev)` | the instrument over JMS, and seqexec/observe `close-observation` with `file_name` | Records an observation event in the state machine of that file, creating the file if it is new. Moves the expiration of the label forward. |
 | `Stop(label)` | seqexec/observe `close-observation` | Closes the label. Each file still open records `EXT_END_OBS` and starts waiting for its missing events. |
 | `Abort(label)` | seqexec/observe `abort-observation` | Queues `Delete`. No file is written. |
 | `CollectKeywords(file, ev)` | the state machine | Runs the keyword collectors for that event. |
@@ -117,11 +118,13 @@ Two more events are internal to GDS. `EXT_START_OBS` is added when seqexec/obser
 | Route | Body | Queued events |
 | --- | --- | --- |
 | `open-observation` | `data_label`, `keywords` | `Start`, then one `AddKeyword` per keyword |
-| `keywords` | `data_label`, `keywords` | one `AddKeyword` per keyword |
-| `close-observation` | `data_label` | `Stop` |
+| `keywords` | `data_label`, `keywords`, optional `file_name` | one `AddKeyword` per keyword, or one `AddFileKeyword` per keyword with `file_name` |
+| `close-observation` | `data_label`, optional `file_name` | `Stop`, or `AddObservationEvent(file, EXT_END_OBS)` with `file_name` |
 | `abort-observation` | `data_label` | `Abort` |
 
 Each keyword is `{"keyword": "...", "value_type": "INT|DOUBLE|STRING|BOOLEAN", "value": "..."}`. The server replies `Success` as soon as the events are queued, before GDS processes them.
+
+`file_name` names one file of the label. A request without it, or with a blank one, is for the whole label. A `close-observation` with `file_name` records `EXT_END_OBS` for that file and nothing else: it does not close the label and it does not start the wait for missing events. The file is written as soon as its other required events are present. If the close arrives before `OBS_END_DSET_WRITE`, that is the moment the event arrives. A file that gets `OBS_END_DSET_WRITE` and no close is written after the wait, without `EXT_END_OBS`.
 
 Seqexec/Observe is optional. When no `open-observation` arrives, the first JMS event for a label creates the observation. The log shows `Observation not found for event` followed by the event being added. This was observed on a running GMP. An `open-observation` that arrives after such an event joins the same observation, so the keywords collected so far are kept. A file that was already written is not created again, and neither is a label that already finished. Their late events are dropped with `Ignoring late event for finished observation`, until a new `Start` for that label or until `observation.lifespan` passes.
 

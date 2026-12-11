@@ -15,6 +15,8 @@ object ObservationStateEvent {
       extends ObservationStateEvent
   final case class AddKeyword(dataLabel: DataLabel, keyword: CollectedKeyword)
       extends ObservationStateEvent
+  final case class AddFileKeyword(file: FileId, keyword: CollectedKeyword)
+      extends ObservationStateEvent
   final case class CollectKeywords(file: FileId, obsEvent: ObservationEvent)
       extends ObservationStateEvent
   // used by ObservationFSM to step through the observation completion.

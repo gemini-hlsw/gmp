@@ -137,6 +137,15 @@ object ObservationManager {
                   keywordManager.add(labelFile(dataLabel), keyword)
               }
 
+            case e @ AddFileKeyword(file, keyword) =>
+              withLabel(file.dataLabel, e, create = true) { item =>
+                if (item.done(file.name))
+                  logger.warningF(s"Received, too late, keyword $keyword for observation $file")
+                else
+                  addFile(item, file).unlessA(item.files.contains(file.name)) >>
+                    keywordManager.add(file, keyword)
+              }
+
             case e @ CollectKeywords(file, obsEvent) =>
               logEvent(e) *> withLabel(file.dataLabel, e, create = false)(item =>
                 keywordManager.collect(file, obsEvent).unlessA(item.done(file.name))
