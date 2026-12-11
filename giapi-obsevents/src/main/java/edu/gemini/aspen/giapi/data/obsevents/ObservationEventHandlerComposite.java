@@ -8,7 +8,7 @@ import java.util.Set;
 /**
  * This interface defines a composite for {@link ObservationEventHandler}s.
  * When an Observation Event occurs, the method
- * {@link #onObservationEvent(edu.gemini.aspen.giapi.data.ObservationEvent, DataLabel)}
+ * {@link #onObservationEvent(edu.gemini.aspen.giapi.data.ObservationEvent, DataLabel, String)}
  * will invoke all the registered handlers, so they get and process the
  * received event.
  */

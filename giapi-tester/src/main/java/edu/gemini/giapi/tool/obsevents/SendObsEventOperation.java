@@ -3,6 +3,7 @@ package edu.gemini.giapi.tool.obsevents;
 import edu.gemini.aspen.giapi.data.DataLabel;
 import edu.gemini.aspen.giapi.util.jms.ObsEventSender;
 import edu.gemini.giapi.tool.arguments.DataLabelArgument;
+import edu.gemini.giapi.tool.arguments.FileNameArgument;
 import edu.gemini.giapi.tool.arguments.HostArgument;
 import edu.gemini.giapi.tool.arguments.RepetitionArgument;
 import edu.gemini.giapi.tool.arguments.SendObsEventArgument;
@@ -28,6 +29,7 @@ public class SendObsEventOperation implements Operation {
 
     private String host = "localhost";
     private String dataLabel = "";
+    private String fileName;
 
     private long timeout = Long.MAX_VALUE; // Wait forever
     private long repetitions = 1;
@@ -45,7 +47,8 @@ public class SendObsEventOperation implements Operation {
             senderClient.startJms(provider);
 
             for (int x = 0; x < repetitions; x++) {
-                senderClient.send(_obsEventArgument.getObservationEvent(), new DataLabel(dataLabel));
+                DataLabel label = new DataLabel(dataLabel);
+                senderClient.send(_obsEventArgument.getObservationEvent(), label, fileName == null ? label.getName() : fileName);
             }
 
         } catch (JMSException ex) {
@@ -65,6 +68,8 @@ public class SendObsEventOperation implements Operation {
             host = ((HostArgument) arg).getHost();
         } else if (arg instanceof DataLabelArgument) {
             dataLabel = ((DataLabelArgument) arg).getDataLabel();
+        } else if (arg instanceof FileNameArgument) {
+            fileName = ((FileNameArgument) arg).getFileName();
         } else if (arg instanceof RepetitionArgument) {
             repetitions = ((RepetitionArgument) arg).getRepetitions();
         }

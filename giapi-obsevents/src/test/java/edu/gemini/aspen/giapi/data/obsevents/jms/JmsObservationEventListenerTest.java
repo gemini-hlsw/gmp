@@ -21,10 +21,14 @@ public class JmsObservationEventListenerTest {
 
 
     private int flagValue = 0;
+    private DataLabel lastLabel;
+    private String lastFileName;
 
     private final ObservationEventHandler singleHandlerStub = new ObservationEventHandler() {
-        public void onObservationEvent(ObservationEvent event, DataLabel dataLabel) {
+        public void onObservationEvent(ObservationEvent event, DataLabel dataLabel, String fileName) {
             ++flagValue;
+            lastLabel = dataLabel;
+            lastFileName = fileName;
         }
     };
 
@@ -64,6 +68,34 @@ public class JmsObservationEventListenerTest {
         triggerHandler(message);
         //make sure the handler got invoked
         assertEquals(1, flagValue);
+        assertEquals(new DataLabel("S20090100101"), lastLabel);
+        assertEquals("S20090100101", lastFileName);
+    }
+
+    private Message obsEventMessage(String file, String label) throws JMSException {
+        Message message = new ActiveMQMessage();
+        message.setStringProperty(JmsKeys.GMP_DATA_OBSEVENT_NAME, "OBS_START_ACQ");
+        message.setStringProperty(JmsKeys.GMP_DATA_OBSEVENT_FILENAME, file);
+        message.setStringProperty(JmsKeys.GMP_DATA_OBSEVENT_DATALABEL, label);
+        return message;
+    }
+
+    @Test
+    public void testFileUnderADataLabel() throws JMSException {
+        triggerHandler(obsEventMessage("S20090100101_5", "S20090100101"));
+
+        assertEquals(1, flagValue);
+        assertEquals(new DataLabel("S20090100101"), lastLabel);
+        assertEquals("S20090100101_5", lastFileName);
+    }
+
+    @Test
+    public void testBlankDataLabelMeansTheFileName() throws JMSException {
+        triggerHandler(obsEventMessage("S20090100101", " "));
+
+        assertEquals(1, flagValue);
+        assertEquals(new DataLabel("S20090100101"), lastLabel);
+        assertEquals("S20090100101", lastFileName);
     }
 
     @Test

@@ -40,13 +40,13 @@ public class ObservationEventAction implements ObservationEventHandlerComposite 
     private Map<ObservationEventHandler, ExecutorService> _handlerMap =
             new ConcurrentHashMap<ObservationEventHandler, ExecutorService>();
 
-    public void onObservationEvent(final ObservationEvent event, final DataLabel dset) {
+    public void onObservationEvent(final ObservationEvent event, final DataLabel dset, final String fileName) {
 
         for (final ObservationEventHandler handler : _handlerMap.keySet()) {
             try {
                 _handlerMap.get(handler).execute(new Runnable() {
                     public void run() {
-                        handler.onObservationEvent(event, dset);
+                        handler.onObservationEvent(event, dset, fileName);
                     }
                 });
             } catch (RejectedExecutionException ex) {

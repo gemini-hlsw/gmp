@@ -105,6 +105,10 @@ DESCRIPTION
      -dataLabel <dataLabel>
         The DataLabel for which an observation event sent with -sendObsEvent should be sent.
 
+     -fileName <fileName>
+        The file for which an observation event sent with -sendObsEvent should be sent,
+        when the instrument writes several files for one DataLabel. Defaults to the DataLabel.
+
      -obsEvents
         Starts listening for observation events coming through the GMP.
         Each observation event received is printed out to the screen.

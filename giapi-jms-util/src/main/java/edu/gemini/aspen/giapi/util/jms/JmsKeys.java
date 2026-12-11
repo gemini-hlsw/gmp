@@ -68,6 +68,7 @@ public class JmsKeys {
     public final static String GMP_DATA_OBSEVENT_DESTINATION = GMP_PREFIX + GMP_SEPARATOR + "OBSEVENT_DESTINATION";
     public final static String GMP_DATA_OBSEVENT_NAME = "OBSEVENT_NAME";
     public final static String GMP_DATA_OBSEVENT_FILENAME = "OBSEVENT_FILENAME";
+    public final static String GMP_DATA_OBSEVENT_DATALABEL = "OBSEVENT_DATALABEL";
     //File Events Keys
     public final static String GMP_DATA_FILEEVENT_DESTINATION = GMP_PREFIX + GMP_SEPARATOR + "FILEEVENT_DESTINATION";
     public final static String GMP_DATA_FILEEVENT_TYPE = "TYPE";

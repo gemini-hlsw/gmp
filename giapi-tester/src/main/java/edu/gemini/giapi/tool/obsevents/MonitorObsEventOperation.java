@@ -70,8 +70,9 @@ public class MonitorObsEventOperation implements Operation {
     }
 
     public class TestObsEventHandler implements ObservationEventHandler {
-        public void onObservationEvent(ObservationEvent event, DataLabel dataLabel) {
-            System.out.println("[" + dataLabel.getName() + "/" + event + "]");
+        public void onObservationEvent(ObservationEvent event, DataLabel dataLabel, String fileName) {
+            String file = fileName.equals(dataLabel.getName()) ? "" : "/" + fileName;
+            System.out.println("[" + dataLabel.getName() + file + "/" + event + "]");
         }
     }
 }

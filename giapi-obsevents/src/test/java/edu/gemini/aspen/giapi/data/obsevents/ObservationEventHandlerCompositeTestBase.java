@@ -38,7 +38,7 @@ public abstract class ObservationEventHandlerCompositeTestBase {
      * how many times it has been invoked
      */
     private final ObservationEventHandler singleHandlerStub = new ObservationEventHandler() {
-        public void onObservationEvent(ObservationEvent event, DataLabel dataLabel) {
+        public void onObservationEvent(ObservationEvent event, DataLabel dataLabel, String fileName) {
             synchronized (this) {
                 ++flagValue;
                 notifyAll();
@@ -51,7 +51,7 @@ public abstract class ObservationEventHandlerCompositeTestBase {
      * operations involving several threads
      */
     private final ObservationEventHandler waitingHandler = new ObservationEventHandler() {
-        public void onObservationEvent(ObservationEvent event, DataLabel dataLabel) {
+        public void onObservationEvent(ObservationEvent event, DataLabel dataLabel, String fileName) {
             events.add(event);
             try {
                 //add some random time, to simulate processing.
@@ -81,7 +81,7 @@ public abstract class ObservationEventHandlerCompositeTestBase {
      */
     public void triggerHandler() {
         getHandlerComposite().onObservationEvent(ObservationEvent.OBS_PREP,
-                new DataLabel("TEST-DATASET"));
+                new DataLabel("TEST-DATASET"), "TEST-DATASET");
     }
 
     @Test
@@ -146,7 +146,7 @@ public abstract class ObservationEventHandlerCompositeTestBase {
         //try to add a fake handler. This is not supported since the
         //returned set should be unmodifiable.
         handlers.add(new ObservationEventHandler() {
-            public void onObservationEvent(ObservationEvent event, DataLabel dataLabel) {
+            public void onObservationEvent(ObservationEvent event, DataLabel dataLabel, String fileName) {
                 //nothing
             }
         });
@@ -178,7 +178,7 @@ public abstract class ObservationEventHandlerCompositeTestBase {
 
         DataLabel dataLabel = new DataLabel("TEST_DATASET");
         for (ObservationEvent event : testEvents) {
-            getHandlerComposite().onObservationEvent(event, dataLabel);
+            getHandlerComposite().onObservationEvent(event, dataLabel, dataLabel.getName());
         }
 
         //wait for the last event to be invoked. After 10 seconds, we give up

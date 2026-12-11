@@ -54,6 +54,7 @@ public class GiapiTester {
         parser.registerArgument(new SendObsEventArgument());
         parser.registerArgument(new MonitorFileEventsArgument());
         parser.registerArgument(new DataLabelArgument());
+        parser.registerArgument(new FileNameArgument());
         parser.registerArgument(new ExpectedValueArgument());
         parser.registerArgument(new ShowMillisecondsArgument());
 	parser.registerArgument(new WaitArgument());

@@ -25,9 +25,21 @@ public class ObsEventSender extends BaseMessageProducer {
      * @throws javax.jms.JMSException
      */
     public void send(ObservationEvent obsEvent, DataLabel label) throws JMSException {
+        send(obsEvent, label, label.getName());
+    }
+
+    /**
+     * Sends an observation event for one file of a data label
+     *
+     * @param obsEvent obs event to send via JMS
+     * @param label The data label this events refers to
+     * @param fileName The file this event refers to
+     * @throws javax.jms.JMSException
+     */
+    public void send(ObservationEvent obsEvent, DataLabel label, String fileName) throws JMSException {
 
         //request the value
-        Message m = MessageBuilder.buildObsEventMessage(_session, obsEvent, label);
+        Message m = MessageBuilder.buildObsEventMessage(_session, obsEvent, label, fileName);
 
 
         //sendStatusItem the message

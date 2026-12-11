@@ -35,8 +35,9 @@ public class JmsObservationEventListener implements MessageListener {
             Preconditions.checkArgument(type != null);
             Preconditions.checkArgument(file != null);
             ObservationEvent obsEvent = ObservationEvent.valueOf(type);
-            DataLabel dataLabel = new DataLabel(file);
-            _action.onObservationEvent(obsEvent, dataLabel);
+            String label = m.getStringProperty(JmsKeys.GMP_DATA_OBSEVENT_DATALABEL);
+            DataLabel dataLabel = new DataLabel(label == null || label.trim().isEmpty() ? file : label);
+            _action.onObservationEvent(obsEvent, dataLabel, file);
         } catch (JMSException e) {
             LOG.warning("Jms Exception: " + e.getMessage());
         } catch (IllegalArgumentException ex) {

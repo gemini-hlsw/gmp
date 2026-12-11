@@ -60,10 +60,10 @@ object GdsBootstrap {
           statusRef <- Ref.of[IO, Option[StatusDatabaseService]](statusDb)
           fiber     <- GdsMain.run(config, epicsRef, statusRef, obsStateQ).start
           handler    = new ObservationEventHandler {
-                         def onObservationEvent(event: ObservationEvent, label: DataLabel): Unit =
+                         def onObservationEvent(event: ObservationEvent, label: DataLabel, fileName: String): Unit =
                            obsStateQ
                              .offer(
-                               ObservationStateEvent.AddObservationEvent(FileId(label, label.getName), event)
+                               ObservationStateEvent.AddObservationEvent(FileId(label, fileName), event)
                              )
                              .unsafeRunSync()
                        }

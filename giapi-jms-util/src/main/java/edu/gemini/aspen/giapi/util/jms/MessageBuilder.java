@@ -250,6 +250,10 @@ public final class MessageBuilder {
     }
 
     public static Message buildObsEventMessage(Session session, ObservationEvent obsEvent, DataLabel label) throws JMSException {
+        return buildObsEventMessage(session, obsEvent, label, label.getName());
+    }
+
+    public static Message buildObsEventMessage(Session session, ObservationEvent obsEvent, DataLabel label, String fileName) throws JMSException {
 
         Message msg = session.createMessage();
 
@@ -257,7 +261,10 @@ public final class MessageBuilder {
             return msg; //an empty message.
         }
         msg.setStringProperty(JmsKeys.GMP_DATA_OBSEVENT_NAME, obsEvent.name());
-        msg.setStringProperty(JmsKeys.GMP_DATA_OBSEVENT_FILENAME, label.getName());
+        msg.setStringProperty(JmsKeys.GMP_DATA_OBSEVENT_FILENAME, fileName);
+        if (!fileName.equals(label.getName())) {
+            msg.setStringProperty(JmsKeys.GMP_DATA_OBSEVENT_DATALABEL, label.getName());
+        }
 
         return msg;
     }
