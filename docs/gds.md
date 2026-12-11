@@ -80,7 +80,7 @@ Today every label has exactly one file, and the name of that file is the label. 
 
 | Event | Who sends it | Effect |
 | --- | --- | --- |
-| `Start(label)` | seqexec/observe `open-observation` | Creates the observation, replacing any observation with the same label. |
+| `Start(label)` | seqexec/observe `open-observation` | Creates the observation. If events already created it, opens that one and keeps its events and keywords. A second `Start` replaces the observation. |
 | `AddKeyword(label, kw)` | seqexec/observe `open-observation` and `keywords` | Stores a keyword value sent by seqexec/observe. |
 | `AddObservationEvent(file, ev)` | the instrument over JMS | Records an observation event in the state machine. |
 | `Stop(label)` | seqexec/observe `close-observation` | Records `EXT_END_OBS` and starts waiting for missing events. |
@@ -122,7 +122,7 @@ Two more events are internal to GDS. `EXT_START_OBS` is added when seqexec/obser
 
 Each keyword is `{"keyword": "...", "value_type": "INT|DOUBLE|STRING|BOOLEAN", "value": "..."}`. The server replies `Success` as soon as the events are queued, before GDS processes them.
 
-Seqexec/Observe is optional. When no `open-observation` arrives, the first JMS event for a label creates the observation. The log shows `Observation not found for event` followed by the event being added. This was observed on a running GMP. A label that already finished is not created again. Its late events are dropped with `Ignoring late event for finished observation`, until a new `Start` for that label or until `observation.lifespan` passes.
+Seqexec/Observe is optional. When no `open-observation` arrives, the first JMS event for a label creates the observation. The log shows `Observation not found for event` followed by the event being added. This was observed on a running GMP. An `open-observation` that arrives after such an event joins the same observation, so the keywords collected so far are kept. A label that already finished is not created again. Its late events are dropped with `Ignoring late event for finished observation`, until a new `Start` for that label or until `observation.lifespan` passes.
 
 ## The life of an observation
 
@@ -136,7 +136,7 @@ Seqexec/Observe is optional. When no `open-observation` arrives, the first JMS e
 
 The required events are the events a file needs before GDS writes it. They come from the optional setting `observation.requiredEvents`, a comma-separated list of `ObservationEvent` names. When the setting is absent, the required events are every `ObservationEvent` except `EXT_START_OBS`, `OBS_START_READOUT`, and `OBS_END_READOUT`. That leaves `OBS_PREP`, `OBS_START_ACQ`, `OBS_END_ACQ`, `OBS_START_DSET_WRITE`, `OBS_END_DSET_WRITE`, and `EXT_END_OBS`. An unknown name in the list is a configuration error, so GDS does not start.
 
-The rest of this page describes the default list. With a list that leaves out `EXT_END_OBS`, the observation completes when `OBS_END_DSET_WRITE` arrives and the other listed events are present. It does not wait for `close-observation`.
+The rest of this page describes the default list. With a list that leaves out `EXT_END_OBS`, the observation completes when `OBS_END_DSET_WRITE` arrives and the other listed events are present. It does not wait for `close-observation`. A list that adds `EXT_START_OBS` makes the observation wait for `open-observation` too. Like any missing event, a missing open delays the write by the wait described below and does not prevent it.
 
 ```mermaid
 stateDiagram-v2
@@ -253,7 +253,7 @@ GDS reads `edu.gemini.aspen.gds.GdsConfiguration-default.cfg` and GMP's property
 
 ## Gotchas
 
-- **`Start` replaces an existing observation.** A second `open-observation` for a label in progress logs a severe message and starts over with no events and no keywords.
+- **A second `Start` replaces an existing observation.** A second `open-observation` for a label in progress logs a severe message and starts over with no events and no keywords. The first `open-observation` after early events does not.
 - **A keyword is only collected if its event arrives.** If an observation completes without `OBS_END_ACQ`, every row for `OBS_END_ACQ` falls back to its default, or is omitted if mandatory.
 - **The source name never gets `.fits`.** With `APPEND_FITS_EXTENSION=true` and the label `S20261203S0001`, GDS reads `S20261203S0001` and writes `S20261203S0001.fits`.
 - **Rerunning a label does not overwrite.** A second file for the same label is written as `<label>-1.fits`.

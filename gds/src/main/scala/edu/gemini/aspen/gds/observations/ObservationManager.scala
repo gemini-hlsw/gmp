@@ -37,13 +37,13 @@ object ObservationManager {
           finished.update(_.updated(dataLabel, now + config.lifespan))
         )
 
-      def addDataLabel(dataLabel: DataLabel): F[ObservationItem[F]] = {
+      def addDataLabel(dataLabel: DataLabel, opened: Boolean): F[ObservationItem[F]] = {
         val file = FileId(dataLabel, dataLabel.getName)
         for {
           _   <- logIfExists(dataLabel)
           now <- Clock[F].realTime
           fsm <- ObservationFSM(config.eventRetries, config.requiredEvents, file, obsStateQ)
-          item = ObservationItem(file, fsm, now + config.lifespan)
+          item = ObservationItem(file, fsm, now + config.lifespan, opened)
           _   <- mapref.setKeyValue(dataLabel, item)
           _   <- keywordManager.initialize(file)
         } yield item
@@ -68,7 +68,12 @@ object ObservationManager {
               for {
                 _ <- logger.infoF(s"Starting observation $dataLabel")
                 _ <- finished.update(_ - dataLabel)
-                i <- addDataLabel(dataLabel)
+                i <- mapref(dataLabel).get.flatMap {
+                       case Some(item) if !item.opened =>
+                         val opened = item.copy(opened = true)
+                         mapref.setKeyValue(dataLabel, opened).as(opened)
+                       case _                          => addDataLabel(dataLabel, opened = true)
+                     }
                 _ <- i.fsm.startObservation
               } yield ()
 
@@ -134,7 +139,7 @@ object ObservationManager {
             case (None, false) =>
               for {
                 _    <- logger.warningF(s"Observation not found for event: $event")
-                item <- addDataLabel(dataLabel)
+                item <- addDataLabel(dataLabel, opened = false)
                 _    <- action(item)
               } yield ()
 
@@ -158,6 +163,7 @@ object ObservationManager {
   final case class ObservationItem[F[_]](
     file:       FileId,
     fsm:        ObservationFSM[F],
-    expiration: FiniteDuration
+    expiration: FiniteDuration,
+    opened:     Boolean
   )
 }

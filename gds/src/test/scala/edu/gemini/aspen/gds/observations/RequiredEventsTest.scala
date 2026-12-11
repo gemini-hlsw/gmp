@@ -39,4 +39,46 @@ class RequiredEventsTest {
     val (endAt, writes) = openAndWriteWithoutClose(ObservationConfig.DefaultRequiredEvents)
     assertEquals(Vector(Write(endAt + RetryWindow, label.getName, collected)), writes)
   }
+
+  private val withOpen = ObservationConfig.DefaultRequiredEvents + EXT_START_OBS
+
+  private def eventsThenClose(h: ObservationHarness) =
+    h.sendAll(instrumentEvents.map(AddObservationEvent(file, _))) >> h.send(Stop(label))
+
+  @Test
+  def listWithExtStartObsWaitsForOpenAndWritesWhenItArrives(): Unit = {
+    val (openAt, writes) =
+      ObservationHarness.run(ObservationHarness.Config.copy(requiredEvents = withOpen)) { h =>
+        for {
+          _      <- eventsThenClose(h)
+          _      <- h.waitFor(2.seconds)
+          openAt <- h.send(Start(label))
+          _      <- h.waitFor(RetryWindow * 2)
+          writes <- h.writes
+        } yield (openAt, writes)
+      }
+    assertEquals(
+      Vector(Write(openAt, label.getName, ("EPICS EXT_END_OBS" :: collected).sorted)),
+      writes
+    )
+  }
+
+  @Test
+  def listWithExtStartObsWritesWithoutOpenAfterTheWait(): Unit = {
+    val (writes, warnings) =
+      ObservationHarness.run(ObservationHarness.Config.copy(requiredEvents = withOpen)) { h =>
+        for {
+          _        <- eventsThenClose(h)
+          _        <- h.waitFor(RetryWindow * 2)
+          writes   <- h.writes
+          warnings <- h.warnings
+        } yield (writes, warnings)
+      }
+    assertEquals(List(label.getName), writes.map(_.file).toList)
+    assertEquals(
+      ("EPICS EXT_END_OBS" :: collected).filterNot(_ == "EPICS EXT_START_OBS").sorted,
+      writes.head.keywords
+    )
+    assertEquals(1, warnings.count(w => w.contains("missing") && w.contains("EXT_START_OBS")))
+  }
 }

@@ -155,11 +155,32 @@ class SingleFileFlowTest {
   }
 
   @Test
-  def eventBeforeOpenIsForgottenWhenOpenArrives(): Unit = {
+  def eventBeforeOpenIsKeptWhenOpenArrives(): Unit = {
+    val afterOpen                  = instrumentEvents.filterNot(_ == OBS_PREP)
+    val (stopAt, writes, warnings) = ObservationHarness.run() { h =>
+      for {
+        _        <- h.send(AddObservationEvent(file, OBS_PREP))
+        _        <- h.sendAll(open ++ obs(afterOpen))
+        stopAt   <- h.send(Stop(label))
+        _        <- h.waitFor(RetryWindow * 2)
+        writes   <- h.writes
+        warnings <- h.warnings
+      } yield (stopAt, writes, warnings)
+    }
+
+    assertEquals(
+      Vector(Write(stopAt, label.getName, header(instrumentEvents))),
+      writes
+    )
+    assertEquals(Nil, warnings.filter(_.contains("missing")))
+  }
+
+  @Test
+  def secondOpenStartsTheObservationOver(): Unit = {
     val afterOpen                 = instrumentEvents.filterNot(_ == OBS_PREP)
     val (endAt, writes, warnings) = ObservationHarness.run() { h =>
       for {
-        _        <- h.send(AddObservationEvent(file, OBS_PREP))
+        _        <- h.sendAll(open ++ obs(List(OBS_PREP)))
         _        <- h.sendAll(open ++ obs(afterOpen.init))
         endAt    <- h.send(AddObservationEvent(file, OBS_END_DSET_WRITE))
         _        <- h.send(Stop(label))
