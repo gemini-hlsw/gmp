@@ -24,7 +24,7 @@ final case class Write(at: FiniteDuration, file: String, keywords: List[String])
  */
 final class ObservationHarness private (
   obsStateQ: Queue[IO, ObservationStateEvent],
-  recorded:  Ref[IO, Vector[Write]],
+  handed:    Ref[IO, Vector[(FiniteDuration, FileId, List[CollectedKeyword])]],
   logs:      ConcurrentLinkedQueue[LogRecord],
   t0:        FiniteDuration
 ) {
@@ -44,7 +44,19 @@ final class ObservationHarness private (
 
   def elapsed: IO[FiniteDuration] = IO.monotonic.map(_ - t0)
 
-  def writes: IO[Vector[Write]] = recorded.get
+  def writes: IO[Vector[Write]] =
+    handed.get.map(_.map { case (at, file, kws) =>
+      Write(at, file.name, kws.map(ObservationHarness.describe).sorted)
+    })
+
+  /** Mirrors FitsFileProcessor.getHeaderCard: the first value in the list is the one written. */
+  def valueOf(file: FileId, keyword: String): IO[Option[FitsValue]] =
+    handed.get.map(
+      _.findLast(_._2 == file)
+        .flatMap(_._3.collectFirst {
+          case CollectedKeyword.Value(k, _, _, v) if k.key == keyword => v
+        })
+    )
 
   def warnings: IO[List[String]] =
     IO(logs.asScala.toList.filter(_.getLevel == Level.WARNING).map(_.getMessage))
@@ -85,11 +97,11 @@ object ObservationHarness {
     for {
       logs      <- capturedLogs
       t0        <- Resource.eval(IO.monotonic)
-      recorded  <- Resource.eval(Ref.of[IO, Vector[Write]](Vector.empty))
+      handed    <- Resource.eval(Ref.of[IO, Vector[(FiniteDuration, FileId, List[CollectedKeyword])]](Vector.empty))
       obsStateQ <- Resource.eval(Queue.unbounded[IO, ObservationStateEvent])
       kwMgr     <- Resource.eval(KeywordManager[IO](KeywordRetries, collector))
       obsMgr    <- Resource.eval(
-                     ObservationManager(config, kwMgr, obsStateQ, recordingSink(recorded, t0))
+                     ObservationManager(config, kwMgr, obsStateQ, recordingSink(handed, t0))
                    )
       _         <- Stream
                      .fromQueueUnterminated(obsStateQ)
@@ -103,17 +115,15 @@ object ObservationHarness {
                      .compile
                      .drain
                      .background
-    } yield new ObservationHarness(obsStateQ, recorded, logs, t0)
+    } yield new ObservationHarness(obsStateQ, handed, logs, t0)
 
   private def recordingSink(
-    recorded: Ref[IO, Vector[Write]],
-    t0:       FiniteDuration
+    handed: Ref[IO, Vector[(FiniteDuration, FileId, List[CollectedKeyword])]],
+    t0:     FiniteDuration
   ): QueueSink[IO, (FileId, List[CollectedKeyword])] =
     new QueueSink[IO, (FileId, List[CollectedKeyword])] {
       def offer(a: (FileId, List[CollectedKeyword])): IO[Unit] =
-        IO.monotonic.flatMap { now =>
-          recorded.update(_ :+ Write(now - t0, a._1.name, a._2.map(describe).sorted))
-        }
+        IO.monotonic.flatMap(now => handed.update(_ :+ (now - t0, a._1, a._2)))
 
       def tryOffer(a: (FileId, List[CollectedKeyword])): IO[Boolean] = offer(a).as(true)
     }

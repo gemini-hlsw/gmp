@@ -17,11 +17,11 @@ class FileCloseTest {
   private val fileA = FileId(label, "S20250603S0001_1")
   private val fileB = FileId(label, "S20250603S0001_2")
 
-  private def seqexec(name: String): CollectedKeyword =
+  private def seqexec(name: String, value: String = "value"): CollectedKeyword =
     CollectedKeyword.Value(FitsKeyword.unsafeFromString(name),
                            KeywordSource.SeqExec,
                            None,
-                           FitsValue.stringValue("value")
+                           FitsValue.stringValue(value)
     )
 
   private val open: List[ObservationStateEvent] =
@@ -172,5 +172,27 @@ class FileCloseTest {
     assertEquals(List(fileA.name), writes.map(_.file).toList)
     assertEquals(1, warnings.count(_.contains("too late")))
     assertEquals(1, warnings.count(_.contains("Ignoring late event")))
+  }
+
+  @Test
+  def keywordOfAFileWinsOverTheSameKeywordOfItsLabel(): Unit = {
+    val fileC  = FileId(label, "S20250603S0001_3")
+    val values = ObservationHarness.run() { h =>
+      for {
+        _ <- h.sendAll(open ++ List(fileA, fileB, fileC).flatMap(obs(_, fileEvents)))
+        _ <- h.send(AddFileKeyword(fileA, seqexec("OBSERVER", "file A")))
+        _ <- h.send(AddKeyword(label, seqexec("OBSERVER", "label again")))
+        _ <- h.send(AddFileKeyword(fileB, seqexec("OBSERVER", "file B")))
+        _ <- h.sendAll(List(close(fileA), close(fileB), close(fileC)))
+        _ <- h.waitFor(RetryWindow * 2)
+        a <- h.valueOf(fileA, "OBSERVER")
+        b <- h.valueOf(fileB, "OBSERVER")
+        c <- h.valueOf(fileC, "OBSERVER")
+      } yield List(a, b, c)
+    }
+
+    assertEquals(List("file A", "file B", "label again").map(v => Some(FitsValue.stringValue(v))),
+                 values
+    )
   }
 }
