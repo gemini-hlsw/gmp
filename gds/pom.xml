@@ -79,6 +79,13 @@
             <groupId>org.scala-lang.modules</groupId>
             <artifactId>scala-parser-combinators_${scala.binary.version}</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>org.typelevel</groupId>
+            <artifactId>cats-effect-testkit_${scala.binary.version}</artifactId>
+            <version>3.7.1</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 </project>
